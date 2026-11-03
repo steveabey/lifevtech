@@ -1,9 +1,9 @@
-// Life vs Tech — Cloudflare Worker + Durable Object.
+// Live Lessons (Life vs Tech) — Cloudflare Worker + Durable Object.
 // Each lesson is one Durable Object, named by its 4-letter room code.
 // Room data (pair names, answers) is deleted when the teacher ends the lesson,
 // or automatically after 4 hours without activity.
 
-import { RoomCore, freshState, CODE_CHARS } from '../public/room-core.js';
+import { RoomCore, freshState, normaliseLesson, CODE_CHARS } from '../public/room-core.js';
 
 const IDLE_LIMIT = 4 * 60 * 60 * 1000; // 4 hours
 const DEFAULT_TEACHER_CODE = 'walden'; // change by adding a TEACHER_CODE secret in Cloudflare
@@ -28,10 +28,15 @@ export default {
       try { body = await req.json(); } catch {}
       const expected = String(env.TEACHER_CODE || DEFAULT_TEACHER_CODE).trim().toLowerCase();
       if (String(body.teacherCode || '').trim().toLowerCase() !== expected) return json({ error: 'badcode' }, 403);
+      const lessonId = String(body.lessonId || 'life-vs-tech').replace(/[^a-z0-9-]/gi, '');
+      const lr = await env.ASSETS.fetch(new Request(new URL('/lessons/' + lessonId + '/lesson.json', url).toString()));
+      if (!lr.ok) return json({ error: 'nolesson' }, 404);
+      let lesson;
+      try { lesson = normaliseLesson(await lr.json(), 'lessons/' + lessonId + '/'); } catch { return json({ error: 'badlesson' }, 400); }
       for (let attempt = 0; attempt < 8; attempt++) {
         const code = newCode();
         const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-        const r = await stub.fetch('https://room/init?code=' + code, { method: 'POST' });
+        const r = await stub.fetch('https://room/init?code=' + code, { method: 'POST', body: JSON.stringify(lesson) });
         if (r.status === 200) {
           const { key } = await r.json();
           return json({ code, key });
@@ -64,10 +69,15 @@ export class Room {
         if (ws) try { ws.send(JSON.stringify(msg)); } catch {}
       },
       persist: (state) => this.queueSave(state),
+      saveBlob: (id, data) => { this.ctx.storage.put('blob:' + id, data).catch(() => {}); },
+      dropBlob: (id) => { this.ctx.storage.delete('blob:' + id).catch(() => {}); },
     });
     ctx.blockConcurrencyWhile(async () => {
       const st = await ctx.storage.get('state');
-      if (st && !st.ended) this.core.load(st);
+      if (st && !st.ended) {
+        const blobs = await ctx.storage.list({ prefix: 'blob:' });
+        this.core.load(st, [...blobs].map(([k, v]) => [k.slice(5), v]));
+      }
     });
   }
 
@@ -107,7 +117,9 @@ export class Room {
     if (url.pathname === '/init') {
       if (this.core.state && !this.core.state.ended) return new Response('taken', { status: 409 });
       const key = crypto.randomUUID();
-      const state = freshState(url.searchParams.get('code'), key);
+      let lesson = null;
+      try { lesson = await req.json(); } catch {}
+      const state = freshState(url.searchParams.get('code'), key, lesson);
       this.core.load(state);
       await this.ctx.storage.put('state', state);
       await this.ctx.storage.setAlarm(Date.now() + 30 * 60 * 1000);

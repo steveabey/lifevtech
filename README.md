@@ -1,8 +1,12 @@
-# Life vs Tech
+# Live Lessons
 
-A live, whole-class lesson for: *I can explain how using technology can be a distraction from other things, in both a positive and negative way.*
+Live, whole-class lessons on laptops and iPads. The teacher picks a lesson and gets a 4-letter room code and a QR code. Pairs join, and every screen follows the teacher's slides.
 
-The teacher runs the lesson from their computer. Pairs join on their laptops with a 4-letter room code and see each slide as the teacher moves through it.
+Lessons included:
+- **Life vs Tech: The Balance Quest**: *I can explain how using technology can be a distraction from other things, in both a positive and negative way.*
+- **Activity tour**: a short try-out lesson that uses every kind of activity.
+
+To add more lessons, see **LESSONS.md**.
 
 ## What the teacher can do
 
@@ -12,10 +16,13 @@ The teacher runs the lesson from their computer. Pairs join on their laptops wit
 - **Answers on laptops** lets pupils see the whole class wall, not just their own answers.
 - **Click any pair** in the bar at the bottom to bring up their screen. **Show on all laptops** puts their work on every laptop.
 - **Hide an answer**: hover over an answer and click 🙈.
-- **⋯ menu**: add a quick question, hide pair names, turn the chime on or off, present mode, full screen, end lesson.
+- **⏱ Timer**: choose 30 seconds to 10 minutes, or type any length. The countdown shows on every screen and on yours, and turns orange then red near the end. At zero there's a chime, "Time's up!" flashes, and the screens freeze (you can untick the freeze). You can pause, add time, or stop it. Some slides suggest a time, and the Timer button lights up yellow when they do.
+- **Traffic lights and hands up**: pupils can tap green, amber or red, or put a hand up, at any time. These show on the pair bar at the bottom with a count. Clear a hand from the pair's screen, or reset everything from the ⋯ menu.
+- **Quiz**: answers stay hidden until you press *Show the answer*. Pupils then see if they were right, and pairs build a ⭐ score.
+- **⋯ menu**: add a quick question (typed answers, vote, word cloud or 1–10 scale), hide pair names, turn the chime on or off, clear a slide, reset traffic lights, present mode, full screen, end lesson.
 - **End lesson** signs everyone out and deletes all names and answers.
 
-## The lesson (26 slides)
+## Life vs Tech lesson (26 slides)
 
 Teaching slides (🖼️) from the Balance Quest deck appear on every laptop as you teach them, in between the interactive parts.
 
@@ -51,7 +58,7 @@ Pupils can join on iPads: scan the QR code with the Camera app, or type the addr
 
 ## Putting it online (Cloudflare, like the Games Room)
 
-1. **GitHub**: create a new repository (for example `life-vs-tech`). Click **uploading an existing file** and drag in everything from this folder: `wrangler.jsonc`, `README.md` and the `src` and `public` folders (the `public` folder includes `slides`, your 13 slide images). Commit.
+1. **GitHub**: create a new repository (for example `life-vs-tech`). Click **uploading an existing file** and drag in everything from this folder: `wrangler.jsonc`, `README.md` and the `src` and `public` folders (the `public` folder includes `lessons`, with each lesson's slide images). Commit.
 2. **Cloudflare dashboard**: go to **Workers & Pages → Create → Import a repository**, choose `life-vs-tech` and click **Deploy**. Keep the default settings.
 3. **Set your teacher code**: open the new worker, then **Settings → Variables and Secrets → Add**. Choose type **Secret**, name `TEACHER_CODE`, and enter your code. Save and deploy. Until you do this the code is `walden`.
 4. Open the worker's address (something like `life-vs-tech.yourname.workers.dev`). Choose **I'm the teacher**, type the teacher code, and the room code appears on screen.
