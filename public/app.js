@@ -39,8 +39,8 @@ const FLASHES = [
   { text: 'Time’s up!', e: '⏰', hidden: true },
 ];
 const flashEmoji = (t) => (FLASHES.find((f) => f.text === t) || { e: '📣' }).e;
-const TYPE_ICON = { cloud: '☁️', scale: '🎚️', rank: '🔢', sort: '🗂️', draw: '🎨', tap: '👆', quiz: '❓', image: '🖼️', title: '🏁', respond: '💬', poll: '📊', cards: '🃏', deal: '🎴', split: '↔️', task: '⚖️' };
-const TYPE_LABEL = { cloud: 'Word cloud', scale: 'Scale', rank: 'Rank it', sort: 'Sort it', draw: 'Draw it', tap: 'Tap the picture', quiz: 'Quiz', image: 'Teaching slide', title: 'Welcome', respond: 'Everyone answers', poll: 'Vote', cards: 'The cards', deal: 'Pair activity', split: 'Sort your answers', task: 'Your task' };
+const TYPE_ICON = { cases: '📁', cloud: '☁️', scale: '🎚️', rank: '🔢', sort: '🗂️', draw: '🎨', tap: '👆', quiz: '❓', image: '🖼️', title: '🏁', respond: '💬', poll: '📊', cards: '🃏', deal: '🎴', split: '↔️', task: '⚖️' };
+const TYPE_LABEL = { cases: 'Case files', cloud: 'Word cloud', scale: 'Scale', rank: 'Rank it', sort: 'Sort it', draw: 'Draw it', tap: 'Tap the picture', quiz: 'Quiz', image: 'Teaching slide', title: 'Welcome', respond: 'Everyone answers', poll: 'Vote', cards: 'The cards', deal: 'Pair activity', split: 'Sort your answers', task: 'Your task' };
 
 const kindOf = (c) => c.k || (String(c.id)[0] === 'T' ? 'tech' : 'life');
 const cardHTML = (c, cls = '') => {
@@ -839,6 +839,7 @@ function quickQuestion() {
 const pairWork = (s, pid, sl) => ({
   pair: s.pairs[pid],
   drawing: s.drawings && s.drawings[sl.id] && s.drawings[sl.id][pid] ? s.drawings[sl.id][pid].id : null,
+  casework: s.cases && s.cases[pid] && s.cases[pid].slide === sl.id ? s.cases[pid] : null,
   responses: (s.responses[sl.id] || []).filter((r) => r.pairId === pid),
   vote: s.polls[sl.id] ? s.polls[sl.id][pid] : undefined,
   deal: s.deals[pid] || null,
@@ -850,6 +851,7 @@ function didSlide(s, pid, sl) {
     case 'respond': case 'split': case 'cloud': return (s.responses[sl.id] || []).some((r) => r.pairId === pid);
     case 'poll': case 'scale': case 'rank': case 'sort': case 'tap': case 'quiz': return !!(s.polls[sl.id] && s.polls[sl.id][pid] !== undefined);
     case 'draw': return !!(s.drawings[sl.id] && s.drawings[sl.id][pid]);
+    case 'cases': { const w = s.cases && s.cases[pid]; return !!(w && w.slide === sl.id && (w.dos.length || w.donts.length)); }
     case 'deal': return !!(s.deals[pid] && s.deals[pid].board.length);
     case 'task': return !!(s.tasks[pid] && (s.tasks[pid].pos || s.tasks[pid].neg));
     default: return false;
@@ -871,7 +873,7 @@ function renderTeacher() {
   $('#freeze').classList.toggle('on', !!locked);
   $('#freeze').innerHTML = locked ? '▶️<span class="lb"> Unfreeze</span>' : '❄️<span class="lb"> Freeze</span>';
   $('#reveal').classList.toggle('on', s.reveal);
-  $('#reveal').hidden = !['respond', 'split', 'poll', 'cloud', 'scale', 'rank', 'sort', 'tap'].includes(sl.type);
+  $('#reveal').hidden = !['respond', 'split', 'poll', 'cloud', 'scale', 'rank', 'sort', 'tap', 'cases'].includes(sl.type);
   const sug = $('#tsuggest');
   const running = s.timer && !s.timer.done;
   sug.hidden = true;
@@ -902,7 +904,7 @@ function renderTeacher() {
   // roster
   const pairs = Object.values(s.pairs).sort((a, b) => a.joined - b.joined);
   const doneN = pairs.filter((p) => didSlide(s, p.id, sl)).length;
-  const showDone = ['respond', 'split', 'poll', 'deal', 'task', 'cloud', 'scale', 'rank', 'sort', 'tap', 'quiz', 'draw'].includes(sl.type);
+  const showDone = ['respond', 'split', 'poll', 'deal', 'task', 'cloud', 'scale', 'rank', 'sort', 'tap', 'quiz', 'draw', 'cases'].includes(sl.type);
   const lights = { green: 0, amber: 0, red: 0 };
   let hands = 0;
   for (const p of pairs) { if (p.light) lights[p.light]++; if (p.help) hands++; }
@@ -1282,6 +1284,22 @@ function rankResultHTML(sl, orders) {
 function sortResultHTML(sl, arrs) {
   if (!arrs.length) return `<div class="wall-empty">Sorting results will appear here…</div>`;
   const G = sl.groups.length;
+  if (sl.items.length > 8) {
+    const cols = sl.groups.map(() => []);
+    const split = [];
+    sl.items.forEach((it, i) => {
+      const c = Array(G).fill(0);
+      let tot = 0;
+      for (const a of arrs) if (a[i] >= 0) { c[a[i]]++; tot++; }
+      if (!tot) return;
+      const top = Math.max(...c);
+      const g = c.indexOf(top);
+      if (tot >= 2 && top / tot < 0.7) split.push({ it, c, tot });
+      else cols[g].push({ it, n: top, tot });
+    });
+    return `<div class="sort-compact">${sl.groups.map((g, gi) => `<div class="sc-col" style="--c:${PALETTE[gi % PALETTE.length]}"><h4>${esc(g)}</h4><div class="sc-items">${cols[gi].map((x) => `<span class="sc-chip">${esc(x.it)}<small>${x.n}/${x.tot}</small></span>`).join('') || '<span class="muted">—</span>'}</div></div>`).join('')}</div>
+      ${split.length ? `<div class="sc-split"><h4>🤔 The class is split on…</h4><div class="sc-items">${split.map((x) => `<span class="sc-chip split">${esc(x.it)}<span class="sc-bar">${x.c.map((n, gi) => `<i style="flex:${n};background:${PALETTE[gi % PALETTE.length]}" title="${esc(sl.groups[gi])}: ${n}"></i>`).join('')}</span></span>`).join('')}</div></div>` : ''}`;
+  }
   return `<table class="sort-res"><thead><tr><th></th>${sl.groups.map((g) => `<th>${esc(g)}</th>`).join('')}</tr></thead><tbody>${sl.items.map((it, i) => {
     const c = Array(G).fill(0);
     let tot = 0;
@@ -1314,6 +1332,8 @@ function renderWork(w, sl) {
       const rev = sl.answer != null && (T.s ? T.s.quizReveal && T.s.quizReveal[sl.id] : P.view && P.view.quizReveal);
       return `<div class="opts static">${sl.options.map((o, i) => `<div class="opt ${w.vote === i ? 'on' : ''} ${rev && i === sl.answer ? 'right' : ''} ${rev && w.vote === i && i !== sl.answer ? 'wrong' : ''}"><span class="ol">${String.fromCharCode(65 + i)}</span><span class="ot">${esc(o)}</span><span class="oc">${w.vote === i ? '✓' : ''}</span></div>`).join('')}</div>`;
     }
+    case 'cases':
+      return caseWorkHTML(sl, w.casework);
     case 'draw':
       return w.drawing ? (BLOBS.get(w.drawing) ? `<div class="draw-show"><img src="${BLOBS.get(w.drawing)}" alt="Drawing"></div>` : `<div class="waiting"><div class="spinner"></div></div>`) : empty('No drawing sent yet.');
     default:
@@ -1695,6 +1715,116 @@ Object.assign(TEACHER_MOUNT, {
   },
 });
 
+/* ============================== case files ============================== */
+const SEV_COL = ['#1FA055', '#8BC34A', '#F6A800', '#FF7A1A', '#E63946'];
+const caseOf = (sl, id) => sl.cases.find((c) => c.id === id) || { name: '?', e: '📁', text: '' };
+function sevHTML(avg, n) {
+  if (avg == null) return `<div class="sevm empty">No ratings yet</div>`;
+  const pct = ((avg - 1) / 4) * 100;
+  return `<div class="sevm"><div class="sev-track"><i style="left:${pct}%"></i></div><b style="color:${SEV_COL[Math.min(4, Math.round(avg) - 1)]}">${avg.toFixed(1)}</b><small>${n} rating${n === 1 ? '' : 's'}</small></div>`;
+}
+function caseWorkHTML(sl, w) {
+  if (!w) return `<div class="empty-work">No case chosen yet.</div>`;
+  const c = caseOf(sl, w.c);
+  return `<div class="cw-show">
+    <div class="case-card big"><span class="cc-e">${c.e}</span><div><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></div></div>
+    <div class="cw-sev">${w.sev ? `<span class="sevpill" style="--c:${SEV_COL[w.sev - 1]}">${w.sev} · ${esc(sl.scaleLabels[w.sev - 1])}</span>` : '<span class="muted">Not rated yet</span>'}</div>
+    <div class="dd-cols"><div class="dd do"><h4>✅ DO</h4>${w.dos.map((x) => `<p>${esc(x.t)}</p>`).join('') || '<p class="muted">—</p>'}</div><div class="dd dont"><h4>⛔ DON'T</h4>${w.donts.map((x) => `<p>${esc(x.t)}</p>`).join('') || '<p class="muted">—</p>'}</div></div>
+  </div>`;
+}
+function caseBoardHTML(sl, board, teacher) {
+  return `<div class="case-board">${board.map((b) => {
+    const c = caseOf(sl, b.id);
+    const item = (x, kind) => `<li class="${x.hidden ? 'hidden-card' : ''}">${esc(x.t)}${x.name ? `<small>${x.av || ''} ${esc(x.name)}</small>` : ''}${teacher ? `<button class="hidebtn sm" data-pid="${x.pid}" data-id="${x.id}" data-kind="${kind}" title="Hide or show">🙈</button>` : ''}</li>`;
+    return `<div class="cb-col">
+      <div class="cb-head"><span class="cc-e">${c.e}</span><div><h3>${esc(c.name)}</h3><small>${b.n} pair${b.n === 1 ? '' : 's'}${b.avs ? ' ' + b.avs : ''}</small></div></div>
+      ${sevHTML(b.avg, b.nr != null ? b.nr : b.n)}
+      <div class="cb-dd do"><h4>✅ DO</h4><ul>${b.dos.map((x) => item(x, 'do')).join('') || '<li class="none">—</li>'}</ul></div>
+      <div class="cb-dd dont"><h4>⛔ DON'T</h4><ul>${b.donts.map((x) => item(x, 'dont')).join('') || '<li class="none">—</li>'}</ul></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+PUPIL_MOUNT.cases = function (main, sl) {
+  main.innerHTML = `${questionHead(sl)}<div class="cases-p"></div><div class="wallwrap" hidden><h3 class="sec">The class case board</h3><div class="pboard"></div></div>`;
+  const box = $('.cases-p', main);
+  let curCase = undefined;
+  const send = (o) => P.link.send({ t: 'act', ...o });
+  return (v) => {
+    const w = v.mine && v.mine.casework;
+    const key = w ? w.c : null;
+    if (key !== curCase) {
+      curCase = key;
+      if (!w) {
+        box.innerHTML = `<h3 class="sec">Choose your case file</h3><div class="case-pick">${sl.cases.map((c) => `<button class="case-card" data-id="${c.id}"><span class="cc-e">${c.e}</span><div><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></div></button>`).join('')}</div>`;
+        $$('.case-pick .case-card', box).forEach((b) => (b.onclick = () => send({ a: 'casePick', id: b.dataset.id })));
+      } else {
+        const c = caseOf(sl, w.c);
+        box.innerHTML = `
+          <div class="case-card big"><span class="cc-e">${c.e}</span><div><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></div><button class="linkbtn dark changecase">Change case</button></div>
+          <div class="case-talk"><span class="lbl">Talk about</span><ol>${sl.prompts.map((q) => `<li>${esc(q)}</li>`).join('')}</ol></div>
+          <div class="step-card">
+            <div class="step"><span class="n">1</span>How serious is it?</div>
+            <div class="sev-btns">${sl.scaleLabels.map((l, i) => `<button data-v="${i + 1}" style="--c:${SEV_COL[i]}"><b>${i + 1}</b><span>${esc(l)}</span></button>`).join('')}</div>
+            <div class="step"><span class="n">2</span>What should people DO, and NOT do?</div>
+            <div class="dd-cols">
+              ${['do', 'dont'].map((k) => `<div class="dd ${k}"><h4>${k === 'do' ? '✅ DO' : '⛔ DON’T'}</h4><div class="dd-list"></div><form class="dd-in" data-k="${k}" autocomplete="off"><input class="tin" maxlength="120" placeholder="${k === 'do' ? 'e.g. Listen and help them report it' : 'e.g. Reply with something mean'}"><button class="primary" type="submit">Add</button></form></div>`).join('')}
+            </div>
+          </div>`;
+        $('.changecase', box).onclick = () => send({ a: 'caseUnpick' });
+        $$('.sev-btns button', box).forEach((b) => (b.onclick = () => send({ a: 'caseSev', v: +b.dataset.v })));
+        $$('.dd-in', box).forEach((f) => (f.onsubmit = (e) => {
+          e.preventDefault();
+          const inp = $('input', f);
+          const t = inp.value.trim();
+          if (!t) return;
+          send({ a: 'caseAdd', kind: f.dataset.k, text: t });
+          inp.value = '';
+        }));
+      }
+    }
+    if (w) {
+      $$('.sev-btns button', box).forEach((b) => b.classList.toggle('on', +b.dataset.v === w.sev));
+      const cc = $('.changecase', box); if (cc) cc.hidden = !!(w.dos.length || w.donts.length);
+      for (const k of ['do', 'dont']) {
+        const list = k === 'do' ? w.dos : w.donts;
+        const el = $(`.dd.${k} .dd-list`, box);
+        region(el, JSON.stringify(list), list.map((x) => `<p class="dd-item">${esc(x.t)}<button class="x" data-id="${x.id}">✕</button></p>`).join(''));
+        $$('.x', el).forEach((b) => (b.onclick = () => send({ a: 'caseDel', kind: k, id: b.dataset.id })));
+        const inp = $(`.dd-in[data-k=${k}] input`, box);
+        if (inp) inp.disabled = list.length >= 5;
+      }
+    }
+    $('.wallwrap', main).hidden = !v.caseBoard;
+    if (v.caseBoard) region($('.pboard', main), JSON.stringify(v.caseBoard), caseBoardHTML(sl, v.caseBoard.filter((b) => b.n), false));
+  };
+};
+
+TEACHER_MOUNT.cases = function (st, sl) {
+  st.innerHTML = `${stageHead(sl)}<div class="case-ctrl"><button class="tbtn assign">🎲 Share out cases to pairs who haven’t chosen</button><span class="case-ctrl-n"></span></div><div class="tboard"></div>`;
+  $('.assign', st).onclick = () => act('caseAssign');
+  return (s) => {
+    const ws = Object.entries(s.cases || {}).filter(([k, w]) => w.slide === sl.id && s.pairs[k]);
+    const total = Object.keys(s.pairs).length;
+    metaPill(st, `<span class="pillc">📁 ${ws.length} of ${total} pairs have a case</span><span class="pillc">✍️ ${ws.filter(([, w]) => w.dos.length || w.donts.length).length} writing</span>`);
+    $('.assign', st).hidden = ws.length >= total || !total;
+    const board = sl.cases.map((c) => {
+      const mine = ws.filter(([, w]) => w.c === c.id);
+      const sevs = mine.map(([, w]) => w.sev).filter((x) => x);
+      const nm = (k) => (s.hideNames ? {} : { name: s.pairs[k].name, av: s.pairs[k].av });
+      return {
+        id: c.id, n: mine.length, nr: sevs.length,
+        avg: sevs.length ? sevs.reduce((a, b) => a + b, 0) / sevs.length : null,
+        avs: s.hideNames ? '' : mine.map(([k]) => s.pairs[k].av).join(''),
+        dos: mine.flatMap(([k, w]) => w.dos.map((x) => ({ ...x, pid: k, ...nm(k) }))),
+        donts: mine.flatMap(([k, w]) => w.donts.map((x) => ({ ...x, pid: k, ...nm(k) }))),
+      };
+    });
+    region($('.tboard', st), JSON.stringify(board), caseBoardHTML(sl, board, true));
+    $$('.tboard .hidebtn', st).forEach((b) => (b.onclick = () => act('caseHide', { pairId: b.dataset.pid, id: b.dataset.id, kind: b.dataset.kind })));
+  };
+};
+
 /* ============================== demo pairs (demo mode only) ============================== */
 const BOT_NAMES = ['Ava & Theo', 'Mia & Jack', 'Ruby & Leo', 'Isla & Noah', 'Freya & Alfie', 'Poppy & Oscar', 'Ella & Finn', 'Lily & Max', 'Grace & Sam', 'Evie & Harry', 'Daisy & Archie', 'Rosie & Ted', 'Millie & Arlo', 'Zara & Kai', 'Maya & Reuben', 'Esme & Jude'];
 const BOT_SAY = {
@@ -1761,6 +1891,15 @@ function startBots(n) {
       if (sl.type === 'tap' && !hasVote) { const spots = [[0.47, 0.43], [0.38, 0.68], [0.5, 0.82], [0.2, 0.62], [0.75, 0.3]]; const [x, y] = pickOne(spots); send({ a: 'vote', slideId: sl.id, x: x + (Math.random() - 0.5) * 0.06, y: y + (Math.random() - 0.5) * 0.06 }); }
       if (sl.type === 'quiz' && !hasVote && !(s.quizReveal && s.quizReveal[sl.id])) send({ a: 'vote', slideId: sl.id, opt: Math.random() < 0.7 ? sl.answer : Math.floor(Math.random() * sl.options.length) });
       if (sl.type === 'draw' && !(s.drawings[sl.id] && s.drawings[sl.id][b.pid])) send({ a: 'draw', slideId: sl.id, data: botDrawing() });
+      if (sl.type === 'cases') {
+        const w = s.cases && s.cases[b.pid];
+        const DOS = ['Tell a trusted adult', 'Listen to your friend', 'Report it', 'Ask before posting photos', 'Keep your password secret', 'Send a kind private message', 'Block the person'];
+        const DONTS = ['Reply with something mean', 'Join in', 'Share the photo', 'Give out your password', 'Snoop on their phone', 'Ignore your friend', 'Pass on their nickname'];
+        if (!w || w.slide !== sl.id) send({ a: 'casePick', id: pickOne(sl.cases).id });
+        else if (!w.sev) send({ a: 'caseSev', v: 2 + Math.floor(Math.random() * 4) });
+        else if (w.dos.length < 2) send({ a: 'caseAdd', kind: 'do', text: pickOne(DOS) });
+        else if (w.donts.length < 2) send({ a: 'caseAdd', kind: 'dont', text: pickOne(DONTS) });
+      }
       if (sl.type === 'task') {
         const t = s.tasks[b.pid] || {};
         if (!t.pos) send({ a: 'task', side: 'pos', life: pickOne(['L1', 'L4', 'L10', 'L7']), tech: pickOne(['T1', 'T7', 'T6']), why: pickOne(BOT_WHY.yes) });

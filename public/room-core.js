@@ -43,7 +43,7 @@ export const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐯', '🐨', '🐙', 
 export const OBJECTIVE = 'I can explain how using technology can be a distraction from other things, in both a positive and negative way.';
 export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O
 export const MAX_PAIRS = 40;
-export const SLIDE_TYPES = ['title', 'image', 'cards', 'respond', 'split', 'poll', 'deal', 'task', 'cloud', 'scale', 'rank', 'sort', 'draw', 'tap', 'quiz'];
+export const SLIDE_TYPES = ['title', 'image', 'cards', 'respond', 'split', 'poll', 'deal', 'task', 'cloud', 'scale', 'rank', 'sort', 'draw', 'tap', 'quiz', 'cases'];
 const VOTE_TYPES = ['poll', 'scale', 'rank', 'sort', 'tap', 'quiz'];
 const MAX_RESP_PER_SLIDE = 6;
 const MAX_BOARD = 40;
@@ -85,7 +85,13 @@ export function normaliseLesson(raw, base = '') {
     if (sl.src) sl.src = fix(sl.src);
     sl.title = clean(sl.title, 200) || ' ';
     if (sl.type === 'poll' || sl.type === 'quiz') sl.options = (sl.options || ['Yes', 'No']).map((o) => clean(o, 60)).slice(0, 12);
-    if (sl.type === 'rank' || sl.type === 'sort') sl.items = (sl.items || []).map((o) => clean(o, 50)).slice(0, 12);
+    if (sl.type === 'rank') sl.items = (sl.items || []).map((o) => clean(o, 50)).slice(0, 12);
+    if (sl.type === 'sort') sl.items = (sl.items || []).map((o) => clean(o, 50)).slice(0, 20);
+    if (sl.type === 'cases') {
+      sl.cases = (sl.cases || []).slice(0, 8).map((c, k) => ({ id: clean(c.id, 12) || 'c' + (k + 1), name: clean(c.name, 40) || 'Case ' + (k + 1), e: clean(c.e || '📁', 8), text: clean(c.text, 400) }));
+      sl.prompts = (sl.prompts || ['What happened?', 'How was respect lacking?', 'How do the people involved feel?', 'How could it be handled differently?']).map((x) => clean(x, 100)).slice(0, 6);
+      sl.scaleLabels = (sl.scaleLabels || ['Minor slip-up', 'Not great', 'Unkind', 'Harmful', 'Serious breach']).map((x) => clean(x, 30)).slice(0, 5);
+    }
     if (sl.type === 'sort') sl.groups = (sl.groups || ['Yes', 'No']).map((o) => clean(o, 40)).slice(0, 4);
     if (sl.type === 'scale') { sl.min = Number.isFinite(sl.min) ? sl.min : 1; sl.max = Number.isFinite(sl.max) ? sl.max : 10; if (sl.max <= sl.min) sl.max = sl.min + 1; }
     if (sl.type === 'quiz') sl.answer = clamp(sl.answer | 0, 0, sl.options.length - 1);
@@ -114,7 +120,7 @@ export function freshState(code, teacherKey, lesson) {
     spotlight: null, share: false,
     reveal: false, hideNames: false, chime: true,
     dealMode: 2, focusQ: 0,
-    pairs: {}, responses: {}, polls: {}, deals: {}, tasks: {}, drawings: {}, quizReveal: {},
+    pairs: {}, responses: {}, polls: {}, deals: {}, tasks: {}, drawings: {}, quizReveal: {}, cases: {},
     ended: false,
   };
 }
@@ -292,6 +298,29 @@ export class RoomCore {
         if (b) b.hidden = !b.hidden;
         break;
       }
+      case 'caseAssign': {
+        const sl = this.currentSlide();
+        if (sl.type !== 'cases' || !sl.cases.length) break;
+        const C = (s.cases ||= {});
+        const counts = Object.fromEntries(sl.cases.map((c) => [c.id, 0]));
+        for (const w of Object.values(C)) if (w.slide === sl.id && counts[w.c] != null) counts[w.c]++;
+        const pairs = Object.values(s.pairs).sort((a, b) => a.joined - b.joined);
+        for (const p of pairs) {
+          const w = C[p.id];
+          if (w && w.slide === sl.id && w.c) continue;
+          const pickC = sl.cases.map((c) => c.id).sort((a, b) => counts[a] - counts[b])[0];
+          counts[pickC]++;
+          C[p.id] = { slide: sl.id, c: pickC, sev: null, dos: [], donts: [] };
+        }
+        break;
+      }
+      case 'caseHide': {
+        const w = (s.cases || {})[m.pairId];
+        const list = w && (m.kind === 'dont' ? w.donts : w.dos);
+        const it = list && list.find((x) => x.id === m.id);
+        if (it) it.hidden = !it.hidden;
+        break;
+      }
       case 'clearHelp': { const p = s.pairs[m.pairId]; if (p) p.help = false; break; }
       case 'clearLights': for (const p of Object.values(s.pairs)) { p.light = null; p.help = false; } break;
       case 'kick': {
@@ -300,6 +329,7 @@ export class RoomCore {
         delete s.pairs[id];
         delete s.deals[id];
         delete s.tasks[id];
+        if (s.cases) delete s.cases[id];
         for (const k in s.responses) s.responses[k] = s.responses[k].filter((r) => r.pairId !== id);
         for (const k in s.polls) delete s.polls[k][id];
         for (const k in s.drawings) { const d = s.drawings[k][id]; if (d) { this.dropBlob(d.id); delete s.drawings[k][id]; } }
@@ -336,6 +366,7 @@ export class RoomCore {
         for (const d of Object.values(s.drawings[sl.id] || {})) this.dropBlob(d.id);
         delete s.drawings[sl.id];
         delete s.quizReveal[sl.id];
+        if (sl.type === 'cases' && s.cases) for (const k of Object.keys(s.cases)) if (s.cases[k].slide === sl.id) delete s.cases[k];
         break;
       }
       case 'end': s.ended = true; s.frozen = false; s.flash = null; s.timer = null; this.armTimer(); break;
@@ -421,6 +452,41 @@ export class RoomCore {
         map[pid] = { id, at: Date.now() };
         break;
       }
+      case 'casePick': {
+        if (sl.type !== 'cases' || !sl.cases.find((c) => c.id === m.id)) return;
+        const C = (s.cases ||= {});
+        const w = C[pid];
+        if (w && w.slide === sl.id && (w.dos.length || w.donts.length) && w.c !== m.id) return; // keep written work
+        C[pid] = { slide: sl.id, c: m.id, sev: w && w.slide === sl.id && w.c === m.id ? w.sev : null, dos: w && w.slide === sl.id && w.c === m.id ? w.dos : [], donts: w && w.slide === sl.id && w.c === m.id ? w.donts : [] };
+        break;
+      }
+      case 'caseUnpick': {
+        const w = (s.cases || {})[pid];
+        if (w && w.slide === sl.id && !w.dos.length && !w.donts.length) delete s.cases[pid];
+        break;
+      }
+      case 'caseSev': {
+        const w = (s.cases || {})[pid];
+        if (!w || w.slide !== sl.id) return;
+        const v = m.v | 0;
+        w.sev = v >= 1 && v <= 5 ? v : null;
+        break;
+      }
+      case 'caseAdd': {
+        const w = (s.cases || {})[pid];
+        if (!w || w.slide !== sl.id) return;
+        const list = m.kind === 'dont' ? w.donts : w.dos;
+        const t = clean(m.text, 120);
+        if (!t || list.length >= 5) return;
+        list.push({ id: rid(6), t });
+        break;
+      }
+      case 'caseDel': {
+        const w = (s.cases || {})[pid];
+        if (!w) return;
+        if (m.kind === 'dont') w.donts = w.donts.filter((x) => x.id !== m.id); else w.dos = w.dos.filter((x) => x.id !== m.id);
+        break;
+      }
       case 'deal': {
         if (sl.type !== 'deal') return;
         const D = s.decks || DEFAULT_DECKS;
@@ -504,6 +570,7 @@ export class RoomCore {
       drawing: dr && !dr.hidden ? dr.id : null,
       deal: s.deals[pid] ? { cur: s.deals[pid].cur, board: s.deals[pid].board.filter((b) => !b.hidden) } : null,
       task: s.tasks[pid] || null,
+      casework: s.cases && s.cases[pid] && s.cases[pid].slide === sl.id ? { ...s.cases[pid], dos: s.cases[pid].dos.filter((x) => !x.hidden), donts: s.cases[pid].donts.filter((x) => !x.hidden) } : null,
     };
   }
 
@@ -535,6 +602,18 @@ export class RoomCore {
       v.wall = (s.responses[sl.id] || []).filter((r) => !r.hidden).map((r) => ({ id: r.id, text: r.text, side: r.side, mine: r.pairId === pid, likes: (r.likes || []).length, liked: (r.likes || []).includes(pid), ...names(r) }));
       const vals = Object.entries(s.polls[sl.id] || {}).map(([k, x]) => (sl.type === 'tap' ? { ...x, mine: k === pid } : x));
       v.agg = vals;
+      if (sl.type === 'cases') {
+        v.caseBoard = sl.cases.map((c) => {
+          const ws = Object.entries(s.cases || {}).filter(([k, w]) => w.slide === sl.id && w.c === c.id && s.pairs[k]);
+          const sevs = ws.map(([, w]) => w.sev).filter((x) => x);
+          const nm = (k) => (anon ? {} : { name: s.pairs[k].name, av: s.pairs[k].av });
+          return {
+            id: c.id, n: ws.length, avg: sevs.length ? sevs.reduce((a, b) => a + b, 0) / sevs.length : null,
+            dos: ws.flatMap(([k, w]) => w.dos.filter((x) => !x.hidden).map((x) => ({ t: x.t, ...nm(k) }))),
+            donts: ws.flatMap(([k, w]) => w.donts.filter((x) => !x.hidden).map((x) => ({ t: x.t, ...nm(k) }))),
+          };
+        });
+      }
       if (sl.type === 'poll' || sl.type === 'quiz') {
         const counts = sl.options.map(() => 0);
         for (const o of vals) counts[o]++;

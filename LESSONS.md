@@ -57,6 +57,7 @@ Any slide can have `"timer": 180`. The Timer button then suggests a 3-minute tim
 | `sort` | Tap cards into groups | `items`, `groups` (up to 4) |
 | `tap` | Tap a spot on a picture | `src` |
 | `draw` | Draw with a finger, pencil or mouse | `hint` |
+| `cases` | Pairs pick (or are given) a case file, rate how serious it is 1–5, and write DO's and DON'Ts; the teacher sees a board for each case | `cases` (list of `{ id, e, name, text }`), optional `prompts`, `scaleLabels` |
 | `cards` | Shows the two decks | uses `decks` |
 | `deal` | Dealt one card from each deck; decide, explain, build a board | uses `decks` |
 | `task` | One positive and one negative pairing with reasons | uses `decks` |
