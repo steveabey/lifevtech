@@ -33,6 +33,9 @@ export default {
       if (!lr.ok) return json({ error: 'nolesson' }, 404);
       let lesson;
       try { lesson = normaliseLesson(await lr.json(), 'lessons/' + lessonId + '/'); } catch { return json({ error: 'badlesson' }, 400); }
+      const skip = new Set(Array.isArray(body.skip) ? body.skip.map(String) : []);
+      const kept = lesson.slides.filter((s) => !skip.has(s.id));
+      if (kept.length) lesson.slides = kept;
       for (let attempt = 0; attempt < 8; attempt++) {
         const code = newCode();
         const stub = env.ROOMS.get(env.ROOMS.idFromName(code));

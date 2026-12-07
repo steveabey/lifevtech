@@ -19,6 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
+const APP_VERSION = 'Version 4 · 7 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -198,6 +199,7 @@ function showHome(msg = '') {
         <button class="hbtn teacher" id="goTeacher"><span class="hb-e">🧑‍🏫</span><span><b>I’m the teacher</b><small>Start a lesson</small></span></button>
       </div>
       ${resume && resume.mode === MODE ? `<button class="linkbtn" id="resume">↩ Go back to lesson <b>${esc(resume.code)}</b></button>` : ''}
+      <p class="ver">${APP_VERSION}${MODE === 'local' ? ' · demo' : ''}</p>
       ${MODE === 'local' ? `<div class="demo-note"><b>Demo mode.</b> Everything runs inside this browser. Start a lesson as the teacher, then use <i>Open a pupil tab</i> or <i>Add 16 demo pairs</i> to try it out. Put it on Cloudflare for real laptops.</div>` : ''}
     </div>
   </div>`;
@@ -224,33 +226,78 @@ async function loadLesson(id) {
   return normaliseLesson(raw, 'lessons/' + id + '/');
 }
 
+/* slides the teacher has chosen to hide, remembered on this device */
+const skipKey = (id) => 'lvt-skip-' + id;
+const getSkips = (id) => new Set(lstore.get(skipKey(id)) || []);
+const setSkips = (id, set) => lstore.set(skipKey(id), [...set]);
+const LESSON_CACHE = {};
+async function lessonCached(id) { return (LESSON_CACHE[id] ||= await loadLesson(id)); }
+
 async function showTeacherGate() {
   const live = MODE === 'live';
   const m = modal(`
     <h2>Start a lesson</h2>
     <p class="muted">Choose a lesson${live ? ' and enter the teacher code. The code isn’t saved on this device.' : '.'}</p>
     <div class="lpick" id="lpick"><div class="spinner"></div></div>
+    <div class="schoose"><button class="ghost" id="chooseBtn" disabled>🗂 Choose slides <span id="scount"></span></button><small class="muted">Untick slides you don’t want. This computer remembers your choice.</small></div>
+    <div class="spick" id="spick" hidden></div>
     ${live ? '<input id="tcodeIn" type="password" class="tin" placeholder="Teacher code" autocomplete="off">' : ''}
     <p class="err" id="gerr"></p>
-    <div class="mrow"><button class="ghost" data-close>Cancel</button><button class="primary" id="gstart" disabled>Start lesson ➜</button></div>`, 'wide');
+    <div class="mrow"><span class="ver-m">${APP_VERSION}</span><span class="spacer"></span><button class="ghost" data-close>Cancel</button><button class="primary" id="gstart" disabled>Start lesson ➜</button></div>`, 'wide');
   const list = await loadLessonIndex();
   let chosen = list[0] && list[0].id;
   const lp = $('#lpick', m);
   if (!lp) return;
   lp.innerHTML = list.length ? list.map((l) => `<button class="lcard ${l.id === chosen ? 'on' : ''}" data-id="${esc(l.id)}">${l.cover ? `<img src="lessons/${esc(l.cover)}" alt="">` : '<span class="lc-e">📘</span>'}<span class="lc-t"><b>${esc(l.title)}</b><small>${esc(l.subject || '')}</small></span></button>`).join('') : '<p class="err">No lessons found.</p>';
-  $$('.lcard', lp).forEach((b) => (b.onclick = () => { chosen = b.dataset.id; $$('.lcard', lp).forEach((x) => x.classList.toggle('on', x === b)); }));
+  const sp = $('#spick', m);
+  const drawCount = async () => {
+    if (!chosen) return;
+    try {
+      const L = await lessonCached(chosen);
+      const sk = getSkips(chosen);
+      const on = L.slides.filter((x) => !sk.has(x.id)).length;
+      $('#scount', m).textContent = `(${on} of ${L.slides.length})`;
+      $('#chooseBtn', m).disabled = false;
+      if (!sp.hidden) drawPicker(L);
+    } catch {}
+  };
+  const drawPicker = (L) => {
+    const sk = getSkips(chosen);
+    sp.innerHTML = `<div class="sp-top"><b>${esc(L.title)}</b><span class="spacer"></span><button class="ghost sm" id="spAll">Show all slides</button><button class="primary sm" id="spDone">Done</button></div>
+      <div class="sp-grid">${L.slides.map((x, i) => `<button class="sp-tile ${sk.has(x.id) ? 'off' : ''}" data-id="${esc(x.id)}" title="${esc(x.title)}">
+        <span class="sp-n">${i + 1}</span>
+        ${x.src && (x.type === 'image' || x.type === 'title') ? `<img src="${esc(x.src)}" alt="" loading="lazy">` : `<span class="sp-ic">${TYPE_ICON[x.type] || '•'}<small>${esc(TYPE_LABEL[x.type] || '')}</small></span>`}
+        <span class="sp-t">${esc(x.title)}</span><span class="sp-tick">${sk.has(x.id) ? 'Hidden' : '✓'}</span></button>`).join('')}</div>`;
+    $$('.sp-tile', sp).forEach((t) => (t.onclick = () => {
+      const s2 = getSkips(chosen);
+      if (s2.has(t.dataset.id)) s2.delete(t.dataset.id);
+      else { if (L.slides.filter((x) => !s2.has(x.id)).length <= 1) return; s2.add(t.dataset.id); }
+      setSkips(chosen, s2); drawCount();
+    }));
+    $('#spAll', sp).onclick = () => { setSkips(chosen, new Set()); drawCount(); };
+    $('#spDone', sp).onclick = () => { sp.hidden = true; };
+  };
+  $('#chooseBtn', m).onclick = async () => { sp.hidden = !sp.hidden; if (!sp.hidden) drawPicker(await lessonCached(chosen)); };
+  $$('.lcard', lp).forEach((b) => (b.onclick = () => { chosen = b.dataset.id; $$('.lcard', lp).forEach((x) => x.classList.toggle('on', x === b)); drawCount(); }));
+  drawCount();
   $('#gstart', m).disabled = !chosen;
   const go = async () => {
     if (!chosen) return;
     $('#gstart', m).disabled = true;
     if (!live) {
-      try { const lesson = await loadLesson(chosen); closeModal(); startDemoTeacher(lesson); }
+      try {
+        const lesson = await loadLesson(chosen);
+        const sk = getSkips(chosen);
+        const kept = lesson.slides.filter((x) => !sk.has(x.id));
+        if (kept.length) lesson.slides = kept;
+        closeModal(); startDemoTeacher(lesson);
+      }
       catch { $('#gerr', m).textContent = 'That lesson could not be loaded.'; $('#gstart', m).disabled = false; }
       return;
     }
     const teacherCode = $('#tcodeIn', m).value;
     try {
-      const r = await fetch('/api/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ teacherCode, lessonId: chosen }) });
+      const r = await fetch('/api/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ teacherCode, lessonId: chosen, skip: [...getSkips(chosen)] }) });
       const j = await r.json();
       if (!r.ok) { $('#gerr', m).textContent = j.error === 'badcode' ? 'That teacher code isn’t right.' : j.error === 'nolesson' ? 'That lesson could not be found.' : 'Could not start a room. Try again.'; $('#gstart', m).disabled = false; return; }
       closeModal();
@@ -788,6 +835,17 @@ function bindTeacher() {
   };
 }
 
+function removeSlideAsk(id) {
+  const sl = T.s.slides.find((x) => x.id === id);
+  if (!sl) return;
+  if (sl.quick) return act('removeSlide', { id });
+  confirmBox(`Remove “${sl.title}”? It will also be hidden the next time you start this lesson on this computer. Bring it back with “Choose slides”.`, 'Remove slide', () => {
+    act('removeSlide', { id });
+    if (T.s.lessonId) { const set = getSkips(T.s.lessonId); set.add(id); setSkips(T.s.lessonId, set); }
+    toast('Slide removed');
+  }, true);
+}
+
 function togglePresent() { T.present = !T.present; $('#tapp').classList.toggle('present', T.present); }
 
 let menuEl = null;
@@ -893,10 +951,10 @@ function renderTeacher() {
   const online = new Set(s.online);
   region($('#rail'), JSON.stringify([s.slide, s.slides.map((x) => x.id + x.title), MODE, Object.keys(s.pairs).length]), `
     <div class="rail-h">Lesson</div>
-    <ol class="slist">${s.slides.map((x, i) => `<li class="${i === s.slide ? 'on' : ''}" data-i="${i}"><span class="si">${TYPE_ICON[x.type]}</span><span class="st">${esc(x.type === 'title' ? x.title : x.title)}</span>${x.quick ? `<button class="x" data-rm="${x.id}" title="Remove">✕</button>` : ''}</li>`).join('')}</ol>
+    <ol class="slist">${s.slides.map((x, i) => `<li class="${i === s.slide ? 'on' : ''}" data-i="${i}"><span class="si">${TYPE_ICON[x.type]}</span><span class="st">${esc(x.type === 'title' ? x.title : x.title)}</span>${s.slides.length > 1 ? `<button class="x" data-rm="${x.id}" title="Remove this slide">✕</button>` : ''}</li>`).join('')}</ol>
     <button class="ghost wide" id="addq">➕ Quick question</button>
     ${MODE === 'local' ? `<div class="demo-tools"><div class="rail-h">Demo tools</div><a class="ghost wide" href="?join=${esc(T.code)}#join-${esc(T.code)}" target="_blank" rel="noopener">🧑‍💻 Open a pupil tab</a><button class="ghost wide" id="bots">🤖 ${T.bots ? 'Stop demo pairs' : 'Add 16 demo pairs'}</button></div>` : ''}`);
-  $$('#rail .slist li').forEach((li) => (li.onclick = (e) => { if (e.target.dataset.rm) return act('removeSlide', { id: e.target.dataset.rm }); act('goto', { i: +li.dataset.i }); $('#tapp').classList.remove('rail-open'); }));
+  $$('#rail .slist li').forEach((li) => (li.onclick = (e) => { if (e.target.dataset.rm) return removeSlideAsk(e.target.dataset.rm); act('goto', { i: +li.dataset.i }); $('#tapp').classList.remove('rail-open'); }));
   const onli = $('#rail .slist li.on'); if (onli && $('#rail')._scrolledTo !== s.slide) { $('#rail')._scrolledTo = s.slide; onli.scrollIntoView({ block: 'nearest' }); }
   const aq = $('#addq'); if (aq) aq.onclick = quickQuestion;
   const bb = $('#bots'); if (bb) bb.onclick = () => { T.bots ? stopBots() : startBots(16); $('#rail')._k = null; renderTeacher(); };

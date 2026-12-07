@@ -4,7 +4,14 @@ Live, whole-class lessons on laptops and iPads. The teacher picks a lesson and g
 
 Lessons included:
 - **Life vs Tech: The Balance Quest**: *I can explain how using technology can be a distraction from other things, in both a positive and negative way.*
+- **Digital Dilemmas & Online Respect**
+- **Self-Image & Identity: Examining Online Profiles** (49 steps from the 75-minute plan)
 - **Activity tour**: a short try-out lesson that uses every kind of activity.
+
+## Choosing and deleting slides
+
+- **Before a lesson:** on the Start a lesson screen, pick the lesson and press **🗂 Choose slides**. Tap any slide to hide it, and tap it again to bring it back. **Show all slides** resets the lesson. This computer remembers your choice.
+- **During a lesson:** hover over a slide in the list on the left and click its **✕**. It is removed straight away and stays hidden next time on this computer. Bring it back with **Choose slides**.
 
 To add more lessons, see **LESSONS.md**.
 

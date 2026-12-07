@@ -1,0 +1,69 @@
+{
+ "id": "online-identity",
+ "title": "Self-Image & Identity: Examining Online Profiles",
+ "subject": "PSHE / Computing · Years 5–6",
+ "objective": "I can explain how my online identity can be different to the identity I present in real life.",
+ "slides": [
+  { "id": "o1", "type": "title", "title": "Self-Image and Identity", "sub": "I can explain how my online identity can be different to the identity I present in real life.", "src": "slides/01.webp" },
+  { "id": "o2", "type": "image", "title": "What we are learning today", "src": "slides/02.webp" },
+
+  { "id": "o3", "type": "cloud", "title": "Name three things that are part of YOUR identity.", "hint": "One or two words each, e.g. curly hair, Year 5, brave.", "max": 3 },
+  { "id": "o4", "type": "image", "title": "Who are you? (definition)", "src": "slides/03.webp" },
+  { "id": "o5", "type": "sort", "title": "Which part of identity is each one?", "hint": "Tap a card, then tap the group it belongs in.", "items": ["Curly hair", "Being tall", "Freckles", "My name", "My age", "Where I live", "Learning to swim", "Moving house", "A holiday by the sea", "Kind", "Funny", "Brave"], "groups": ["🙂 Physical features", "🪪 Facts", "⛰️ Experiences", "❤️ Feelings & qualities"], "timer": 180 },
+
+  { "id": "o6", "type": "poll", "title": "First impressions 1: they post a photo every week of the dog they walk at the rescue centre. They are…", "options": ["A. Funny", "B. Kind", "C. Bossy", "D. Sporty"], "hint": "One pair: why did you choose that?" },
+  { "id": "o7", "type": "poll", "title": "First impressions 2: they comment “easy win” under their own match video. They are…", "options": ["A. Confident", "B. Boastful", "C. Encouraging", "D. Shy"], "hint": "One pair: why did you choose that?" },
+  { "id": "o8", "type": "poll", "title": "First impressions 3: they reply “you’ll get it next time, keep going” to someone who lost. They are…", "options": ["A. Competitive", "B. Thoughtless", "C. Encouraging", "D. Unfair"], "hint": "One pair: why did you choose that?" },
+  { "id": "o9", "type": "poll", "title": "First impressions 4: they post nothing, but like everything their friends post. They are…", "options": ["A. Unfriendly", "B. Quiet", "C. Supportive", "D. Not enough to tell"], "hint": "You had four seconds and no other information. How sure are you?" },
+  { "id": "o10", "type": "scale", "title": "How sure were you about that last answer?", "min": 1, "max": 5, "left": "Just guessing", "right": "Totally sure" },
+  { "id": "o11", "type": "image", "title": "The four-second judgement", "src": "slides/05.webp" },
+
+  { "id": "o12", "type": "image", "title": "Offline me and online me", "src": "slides/04.webp" },
+  { "id": "o13", "type": "split", "title": "What can be different about the ONLINE you compared with the OFFLINE you?", "left": "Offline me", "right": "Online me", "hint": "Think about your name, your picture, your age, what you show and what you leave out." },
+  { "id": "o14", "type": "split", "title": "Why might someone choose a different identity online?", "left": "Good reasons", "right": "Why it could be a problem", "timer": 180 },
+  { "id": "o15", "type": "quiz", "title": "Can anyone online pretend to be someone else?", "options": ["No, it’s against the rules", "Only adults can", "Yes, even someone who says they are your friend", "Only if they use a photo"], "answer": 2, "explain": "Anyone online can pretend to be someone else, including someone who says they are your friend." },
+
+  { "id": "o16", "type": "scale", "title": "Someone’s comments on other people’s videos are always “nice one”. What do you think of them?", "min": 1, "max": 10, "left": "Negative", "right": "Positive" },
+  { "id": "o17", "type": "scale", "title": "Someone’s comments on other people’s videos are always “that’s rubbish”. What do you think of them?", "min": 1, "max": 10, "left": "Negative", "right": "Positive" },
+  { "id": "o18", "type": "poll", "title": "Which tells you more about a person?", "options": ["What they post about themselves", "What they say to other people"], "hint": "Hold on to this question. The profiles will answer it." },
+
+  { "id": "o19", "type": "image", "title": "The Qualities Scale", "src": "slides/09.webp" },
+  { "id": "o20", "type": "sort", "title": "Positive or negative quality?", "hint": "Tap a card, then tap where it goes. Some might be in the middle!", "items": ["Respectful", "Reliable", "Encouraging", "Kind", "Confident", "Creative", "Supportive", "Bossy", "Rude", "Unkind", "Unfair", "Boastful", "Judgemental", "Thoughtless", "Competitive", "Quiet"], "groups": ["👍 Positive", "↔️ In the middle", "👎 Negative"], "timer": 240 },
+  { "id": "o21", "type": "quiz", "title": "What does JUDGEMENTAL mean?", "options": ["Always telling the truth", "Quick to decide someone is bad or not good enough", "Being in charge of a game", "Making careful decisions"], "answer": 1, "explain": "Judgemental: quick to decide someone is bad or not good enough. e.g. “Why would you even post that.”" },
+  { "id": "o22", "type": "quiz", "title": "Which message is THOUGHTLESS?", "options": ["“Good try, you nearly had it!”", "“Can I join your team?”", "“You lost again lol”", "“See you tomorrow”"], "answer": 2, "explain": "Thoughtless: not stopping to think how your words will land." },
+  { "id": "o23", "type": "quiz", "title": "Which one shows someone is RELIABLE?", "options": ["Turning up to the team game you agreed to", "Winning every game", "Having lots of followers", "Posting every day"], "answer": 0, "explain": "Reliable: people can count on you to do what you said." },
+  { "id": "o24", "type": "quiz", "title": "Which reply is RESPECTFUL?", "options": ["“You’re wrong, obviously”", "“I see it differently, but fair enough”", "“Whatever”", "“No one cares”"], "answer": 1, "explain": "Respectful: treating someone as if they matter, even when you disagree." },
+
+  { "id": "o25", "type": "image", "title": "Profile study: Ariana", "src": "slides/06.webp" },
+  { "id": "o26", "type": "cloud", "title": "Which qualities would you label Ariana with?", "hint": "Choose words from the Qualities Scale. Be ready to say ‘because…’", "max": 3 },
+  { "id": "o27", "type": "scale", "title": "How much do Ariana’s posts tell you about how she treats OTHER people?", "min": 1, "max": 5, "left": "Nothing at all", "right": "A lot" },
+
+  { "id": "o28", "type": "image", "title": "Profile study: staaarplayer10", "src": "slides/07.webp" },
+  { "id": "o29", "type": "tap", "title": "Tap the ONE message you think made Dannaa leave the game.", "hint": "Tap once. You can move your dot.", "src": "slides/07.webp" },
+  { "id": "o30", "type": "respond", "title": "What did staaarplayer10’s words do to Dannaa?", "hint": "Think about how Dannaa felt, not just how rude the words were." },
+  { "id": "o31", "type": "poll", "title": "Bethy101 only sent one message. Does that make it a small thing?", "options": ["Yes, it was only one message", "No, she joined in and made it worse", "Not sure"] },
+
+  { "id": "o32", "type": "image", "title": "Profile study: J_swims_and_wins", "src": "slides/08.webp" },
+  { "id": "o33", "type": "poll", "title": "J_swims_and_wins was insulted twice and did not insult back. Does that make them…", "options": ["💪 Strong", "😶 Weak", "🤔 Not sure"], "hint": "Which quality card proves it?" },
+
+  { "id": "o34", "type": "rank", "title": "Rank the profiles from most POSITIVE to most NEGATIVE.", "hint": "Agree as a pair. Most positive at the top. Use evidence from the page!", "items": ["Ariana", "staaarplayer10", "J_swims_and_wins", "Bethy101"], "timer": 300 },
+  { "id": "o35", "type": "respond", "title": "Ariana’s posts are all positive. Does that make her a kind person? What would you need to see to know?" },
+  { "id": "o36", "type": "poll", "title": "staaarplayer10 might be perfectly pleasant at school. Can both be true at once?", "options": ["Yes", "No", "Not sure"], "hint": "Which one do the other players know about?" },
+  { "id": "o37", "type": "quiz", "title": "A message from your friend doesn’t sound like them. What should you do?", "options": ["Reply straight away", "Check with your friend another way, and tell an adult if something feels wrong", "Ignore it forever", "Send it to everyone you know"], "answer": 1, "explain": "If someone’s account can be used by someone else, check with your friend another way and tell an adult if something feels wrong." },
+
+  { "id": "o38", "type": "image", "title": "Your choices → how you treat others → your online identity", "src": "slides/10.webp" },
+  { "id": "o39", "type": "image", "title": "Activity: Design your digital self", "src": "slides/11.webp" },
+  { "id": "o40", "type": "draw", "title": "Design the avatar you would use for a brand new gaming account.", "hint": "It doesn’t have to look like you. Around it, write 4 to 6 qualities you WILL show.", "timer": 600 },
+  { "id": "o41", "type": "respond", "title": "Prove it: “I will show ___ by ___.”", "hint": "One sentence for each quality. e.g. I will show encouraging by saying “good try” when someone on my team loses.", "timer": 300 },
+
+  { "id": "o42", "type": "image", "title": "Remember…", "src": "slides/12.webp" },
+  { "id": "o43", "type": "respond", "title": "Back to Bethy101. What could she have typed instead, that would have changed what happened to Dannaa?", "hint": "Write the exact message." },
+  { "id": "o44", "type": "cloud", "title": "If someone watched how you behave online for a week, which three words from the Qualities Scale would they use?", "max": 3 },
+
+  { "id": "o45", "type": "poll", "title": "Self-check 1: I can explain how my online identity can be different to the identity I show in real life.", "options": ["👍 Yes", "👋 Sort of", "👎 Not yet"] },
+  { "id": "o46", "type": "poll", "title": "Self-check 2: I can give a reason why someone might change their identity online, and a reason why that could be a problem.", "options": ["👍 Yes", "👋 Sort of", "👎 Not yet"] },
+  { "id": "o47", "type": "poll", "title": "Self-check 3: I can describe how I will treat others online, and explain what that makes people think of me.", "options": ["👍 Yes", "👋 Sort of", "👎 Not yet"] },
+  { "id": "o48", "type": "split", "title": "Finish both sentences.", "left": "Someone might change their identity online because…", "right": "That can be a problem because…" },
+  { "id": "o49", "type": "respond", "title": "Finish the sentence: “If someone looked at how I behave online, they would think I am ___ because ___.”" }
+ ]
+}

@@ -354,9 +354,10 @@ export class RoomCore {
       }
       case 'removeSlide': {
         const i = s.slides.findIndex((x) => x.id === m.id);
-        if (i < 0 || !s.slides[i].quick) break;
+        if (i < 0 || s.slides.length <= 1) break;
         s.slides.splice(i, 1);
-        if (s.slide >= i && s.slide > 0) s.slide -= 1;
+        if (s.slide > i) s.slide -= 1;
+        else if (s.slide === i) { s.slide = Math.min(i, s.slides.length - 1); s.reveal = false; s.share = false; }
         break;
       }
       case 'clearSlide': {

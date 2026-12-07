@@ -865,6 +865,32 @@ button.case-card:hover{transform:translateY(-2px);border-color:var(--sun)}
 .sc-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;min-width:80px}
 .p-main .sc-chip{font-size:16px}
 
+
+/* choose slides */
+.schoose{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 8px}
+.schoose small{font-weight:700}
+.spick{background:#F8F4EE;border-radius:20px;padding:12px;margin-bottom:10px}
+.sp-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sp-top b{font-family:var(--head);font-size:18px;font-weight:600}
+.primary.sm,.ghost.sm{padding:8px 14px;font-size:15px}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:46vh;overflow:auto;padding:4px}
+.sp-tile{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:14px;overflow:hidden;border:3px solid var(--life);text-align:left;transition:opacity .15s,transform .12s}
+.sp-tile:hover{transform:translateY(-2px)}
+.sp-tile img,.sp-ic{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.sp-ic{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;background:#EEE7FF}
+.sp-ic small{font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sp-t{font-weight:800;font-size:12.5px;line-height:1.2;padding:6px 8px 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sp-n{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-weight:900;font-size:11px;border-radius:7px;padding:1px 7px}
+.sp-tick{position:absolute;right:6px;top:6px;background:var(--life);color:#fff;font-weight:900;font-size:12px;border-radius:999px;padding:2px 8px}
+.sp-tile.off{opacity:.45;border-color:#D8CFC0;background:#F1ECE4}
+.sp-tile.off .sp-tick{background:var(--no)}
+.slist li .x{opacity:0;transition:opacity .15s}
+.slist li:hover .x,.slist li.on .x{opacity:1}
+@media (hover:none){.slist li .x{opacity:.7}}
+
+.ver{margin:22px 0 0;color:#fff;font-weight:900;font-size:14px;opacity:.85}
+.ver-m{align-self:center;color:var(--muted);font-weight:800;font-size:13px}
+.mrow .spacer{flex:1}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
