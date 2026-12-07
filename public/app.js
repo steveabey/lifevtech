@@ -19,7 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
-const APP_VERSION = 'Version 4 · 7 Dec 2026';
+const APP_VERSION = 'Version 5 · 7 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -835,6 +835,10 @@ function bindTeacher() {
   };
 }
 
+function rosterChip(p, s, sl, online, showDone) {
+  return `<button class="rchip ${online.has(p.id) ? '' : 'off'} ${showDone && didSlide(s, p.id, sl) ? 'done' : ''} ${s.spotlight === p.id ? 'spot' : ''} ${p.light ? 'lt-' + p.light : ''} ${p.help ? 'hand' : ''}" data-pid="${p.id}" title="Show this pair’s screen">${avHTML(p.av)}<span>${esc(p.name)}</span>${p.help ? '<b class="hb">✋</b>' : ''}<i class="tick">✓</i></button>`;
+}
+
 function removeSlideAsk(id) {
   const sl = T.s.slides.find((x) => x.id === id);
   if (!sl) return;
@@ -859,6 +863,9 @@ function popMenu(anchor, html, bind) {
   menuEl.style.top = r.bottom + 8 + 'px';
   menuEl.style.right = Math.max(8, innerWidth - r.right) + 'px';
   bind && bind(menuEl);
+  const mh = menuEl.offsetHeight;
+  if (r.bottom + 8 + mh > innerHeight && r.top - 8 - mh > 0) menuEl.style.top = r.top - 8 - mh + 'px';
+  else if (r.bottom + 8 + mh > innerHeight) { menuEl.style.top = '8px'; menuEl.style.maxHeight = innerHeight - 16 + 'px'; menuEl.style.overflow = 'auto'; }
   setTimeout(() => document.addEventListener('pointerdown', outside), 0);
 }
 function outside(e) { if (menuEl && !menuEl.contains(e.target)) closeMenu(); }
@@ -969,8 +976,14 @@ function renderTeacher() {
   region($('#roster'), JSON.stringify([pairs, s.online, showDone && pairs.map((p) => didSlide(s, p.id, sl)), s.spotlight, s.hideNames]), `
     <div class="r-sum"><b>${online.size}</b> of ${pairs.length} pairs online${showDone ? ` · <b>${doneN}</b> taken part` : ''}
       ${lights.green + lights.amber + lights.red || hands ? `<div class="r-lights"><span class="lg-dot green"></span>${lights.green}<span class="lg-dot amber"></span>${lights.amber}<span class="lg-dot red"></span>${lights.red}${hands ? `<span class="r-hands">✋ ${hands}</span>` : ''}</div>` : ''}</div>
-    <div class="r-chips">${pairs.length ? pairs.map((p) => `<button class="rchip ${online.has(p.id) ? '' : 'off'} ${showDone && didSlide(s, p.id, sl) ? 'done' : ''} ${s.spotlight === p.id ? 'spot' : ''} ${p.light ? 'lt-' + p.light : ''} ${p.help ? 'hand' : ''}" data-pid="${p.id}" title="Show this pair’s screen">${avHTML(p.av)}<span>${esc(p.name)}</span>${p.help ? '<b class="hb">✋</b>' : ''}<i class="tick">✓</i></button>`).join('') : `<span class="muted">Pairs appear here as they join. Click a pair to show their screen.</span>`}</div>`);
+    <div class="r-chips">${hands ? pairs.filter((p) => p.help).map((p) => rosterChip(p, s, sl, online, showDone)).join('') : `<span class="r-quiet">${pairs.length ? 'Pairs who put their hand up ✋ appear here.' : 'Pairs appear in the list as they join.'}</span>`}</div>
+    <span class="spacer"></span>
+    <button class="tbtn allpairs" id="allPairs" ${pairs.length ? '' : 'disabled'}>👥 All pairs</button>`);
   $$('#roster .rchip').forEach((b) => (b.onclick = () => openSpotlight(b.dataset.pid)));
+  const ap = $('#allPairs');
+  if (ap) ap.onclick = () => popMenu(ap, `<div class="tm-head">All pairs · click one to show their screen</div><div class="r-chips pairs-pop">${pairs.map((p) => rosterChip(p, T.s, sl, new Set(T.s.online), showDone)).join('')}</div>`, (menu) => {
+    $$('.rchip', menu).forEach((b) => (b.onclick = () => { closeMenu(); openSpotlight(b.dataset.pid); }));
+  });
 
   // stage
   const key = sl.id + '|' + sl.type + '|' + sl.title;
