@@ -1,0 +1,26 @@
+[
+ {
+  "id": "life-vs-tech",
+  "title": "Life vs Tech: The Balance Quest",
+  "subject": "PSHE / Computing",
+  "cover": "life-vs-tech/slides/01.webp"
+ },
+ {
+  "id": "digital-dilemmas",
+  "title": "Digital Dilemmas & Online Respect",
+  "subject": "PSHE / Computing · KS2",
+  "cover": "digital-dilemmas/slides/01.webp"
+ },
+ {
+  "id": "online-identity",
+  "title": "Self-Image & Identity: Examining Online Profiles",
+  "subject": "PSHE / Computing · Years 5–6",
+  "cover": "online-identity/slides/01.webp"
+ },
+ {
+  "id": "activity-tour",
+  "title": "Activity tour: every way to respond",
+  "subject": "Try-out lesson",
+  "cover": "life-vs-tech/slides/13.webp"
+ }
+]
