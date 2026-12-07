@@ -19,7 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
-const APP_VERSION = 'Version 5 · 7 Dec 2026';
+const APP_VERSION = 'Version 6 · 7 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -460,8 +460,10 @@ function renderPupilOverlay(v) {
     key = 'spot' + JSON.stringify(v.spot) + BLOBS.size;
     html = `<div class="ov spot"><div class="spot-card"><div class="spot-head"><span class="star">🌟</span> Look at this work from ${avHTML(v.spot.pair.av)} <b>${esc(v.spot.pair.name)}</b></div><div class="spot-body">${renderWork(v.spot, v.cur)}</div></div></div>`;
   } else if (v.frozen) {
-    key = 'frozen';
-    html = `<div class="ov freeze"><div class="orb"><span>⏸</span></div><h1>Screens paused</h1><p>Eyes on your teacher</p></div>`;
+    key = 'frozen' + (v.freezeText || '');
+    html = v.freezeText
+      ? `<div class="ov freeze msg"><div class="fz-top">⏸ Screens paused</div><div class="fz-msg">${esc(v.freezeText)}</div></div>`
+      : `<div class="ov freeze"><div class="orb"><span>⏸</span></div><h1>Screens paused</h1><p>Eyes on your teacher</p></div>`;
   }
   if (v.flash && v.flash.id !== P.lastFlash) {
     P.lastFlash = v.flash.id;
@@ -476,13 +478,28 @@ function renderPupilOverlay(v) {
 }
 
 const questionHead = (sl, extra = '') => `
-  <section class="qhead">
-    <div class="qkind">${TYPE_ICON[sl.type] || ''} ${TYPE_LABEL[sl.type] || ''}</div>
-    <h1>${esc(sl.title)}</h1>
-    ${sl.hint ? `<p class="hint">${esc(sl.hint)}</p>` : ''}
-    ${sl.sub ? `<p class="hint">${esc(sl.sub)}</p>` : ''}
-    ${extra}
+  <section class="qhead ${sl.ref ? 'has-ref' : ''}">
+    <div class="qh-text">
+      <div class="qkind">${TYPE_ICON[sl.type] || ''} ${TYPE_LABEL[sl.type] || ''}</div>
+      <h1>${esc(sl.title)}</h1>
+      ${sl.hint ? `<p class="hint">${esc(sl.hint)}</p>` : ''}
+      ${sl.sub ? `<p class="hint">${esc(sl.sub)}</p>` : ''}
+      ${extra}
+    </div>
+    ${sl.ref ? `<button class="qref" type="button" data-ref="${esc(sl.ref)}" title="Look at the slide again"><img src="${esc(sl.ref)}" alt="The slide this question is about"><span>🔍 Tap to look again</span></button>` : ''}
   </section>`;
+
+function lightbox(src) {
+  const lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.innerHTML = `<img src="${esc(src)}" alt=""><button class="lb-x" aria-label="Close">✕ Close</button>`;
+  lb.onclick = () => lb.remove();
+  document.body.appendChild(lb);
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.qref');
+  if (b && !document.body.classList.contains('locked')) lightbox(b.dataset.ref);
+});
 
 const PUPIL_MOUNT = {
   title(main, sl) {
@@ -751,9 +768,10 @@ function startTeacher({ code, key, saved, lesson }) {
       <div class="brand"><span class="dot" id="tdot"></span><span class="brand-t">Live Lessons</span></div>
       <button class="codepill" id="codepill" title="Show joining instructions">Room <b>${esc(code)}</b></button>
       <div class="tnav"><button class="nbtn" id="prev" title="Previous (←)">◀</button><span id="slideno"></span><button class="nbtn" id="next" title="Next (→)">▶</button></div>
+      <button class="tbtn peekbtn" id="peekbtn" title="Look at any slide without changing pupils’ screens">👁<span class="lb"> Look back</span></button>
       <div class="spacer"></div>
       <button class="tbtn" id="reveal" title="Let pupils see everyone’s answers on their laptops">👁<span class="lb"> Answers on laptops</span></button>
-      <button class="tbtn freeze" id="freeze" title="Freeze laptops (F)">❄️<span class="lb"> Freeze</span></button>
+      <div class="splitbtn"><button class="tbtn freeze" id="freeze" title="Freeze laptops (F)">❄️<span class="lb"> Freeze</span></button><button class="tbtn freeze caret" id="freezemenu" title="Freeze with a message">▾</button></div>
       <div class="splitbtn"><button class="tbtn flash" id="flash" title="Flash a message and freeze (L)">📣<span class="lb"> Time to listen</span></button><button class="tbtn flash caret" id="flashmenu" title="More messages">▾</button></div>
       <button class="tbtn timerbtn" id="timerbtn" title="Timer">⏱<span class="lb"> Timer</span></button>
       <button class="tbtn icon" id="more" title="More">⋯</button>
@@ -763,6 +781,7 @@ function startTeacher({ code, key, saved, lesson }) {
     <main class="t-stage" id="stage"></main>
     <footer class="t-roster" id="roster"></footer>
     <div class="frozen-badge" id="fbadge" hidden></div>
+    <div class="peek" id="peek" hidden></div>
     <button class="tmr t" id="ttimer" hidden title="Timer controls"></button>
     <button class="tsuggest" id="tsuggest" hidden></button>
   </div>`;
@@ -787,6 +806,8 @@ function bindTeacher() {
   $('#prev').onclick = () => act('goto', { i: T.s.slide - 1 });
   $('#next').onclick = () => act('goto', { i: T.s.slide + 1 });
   $('#freeze').onclick = () => act('freeze', { on: !(T.s.frozen || T.s.flash) });
+  $('#freezemenu').onclick = (e) => freezeMenu(e.currentTarget);
+  $('#peekbtn').onclick = () => openPeek(T.s.slide);
   $('#flash').onclick = () => act('flash', { text: 'Time to listen' });
   $('#reveal').onclick = () => act('reveal', { on: !T.s.reveal });
   $('#codepill').onclick = () => showJoinInfo();
@@ -827,6 +848,12 @@ function bindTeacher() {
   document.onkeydown = (e) => {
     if (!T.s || document.body.className.indexOf('teacher-mode') < 0) return;
     if (e.target.closest('input,textarea,select') || modalEl) return;
+    if (T.peek != null) {
+      if (e.key === 'Escape') closePeek();
+      if (e.key === 'ArrowRight') { e.preventDefault(); openPeek(T.peek + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); openPeek(T.peek - 1); }
+      return;
+    }
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); act('goto', { i: T.s.slide + 1 }); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); act('goto', { i: T.s.slide - 1 }); }
     if (e.key === 'f' || e.key === 'F') act('freeze', { on: !(T.s.frozen || T.s.flash) });
@@ -834,6 +861,75 @@ function bindTeacher() {
     if (e.key === 'Escape' && T.present) togglePresent();
   };
 }
+
+/* ---------- freeze with a message ---------- */
+function freezeMenu(anchor) {
+  const recent = lstore.get('lvt-freeze-msgs') || [];
+  popMenu(anchor, `
+    <div class="tm-head">Freeze with a message</div>
+    <div class="fz-in"><textarea class="tin" id="fzText" rows="3" maxlength="240" placeholder="e.g. Talk with your partner: what would you say to Dannaa?">${esc(T.s.freezeText || '')}</textarea>
+    <button class="primary" id="fzGo">❄️ Freeze and show it</button></div>
+    ${recent.length ? `<div class="tm-head">Recent messages</div>${recent.map((t, i) => `<button data-r="${i}"><span>💬</span>${esc(t)}</button>`).join('')}` : ''}
+    <p class="fz-note">The message stays on every screen until you press Unfreeze.</p>`, (menu) => {
+    const go = (t) => {
+      t = t.trim();
+      if (!t) return;
+      const list = [t, ...recent.filter((x) => x !== t)].slice(0, 6);
+      lstore.set('lvt-freeze-msgs', list);
+      act('freeze', { on: true, text: t });
+      closeMenu();
+    };
+    $('#fzGo', menu).onclick = () => go($('#fzText', menu).value);
+    $('#fzText', menu).onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(e.target.value); } };
+    $$('[data-r]', menu).forEach((b) => (b.onclick = () => go(recent[+b.dataset.r])));
+    setTimeout(() => $('#fzText', menu).focus(), 30);
+  });
+}
+
+/* ---------- look back: teacher-only view of any slide ---------- */
+function openPeek(i, src) {
+  const s = T.s;
+  if (!s) return;
+  const pk = $('#peek');
+  if (src) {
+    T.peek = -1;
+    pk.innerHTML = `<div class="pk-bar"><span class="pk-tag">👁 Only on your screen · pupils are still on slide ${s.slide + 1}</span><span class="spacer"></span><button class="primary pk-back">↩ Back to live slide</button></div><div class="pk-body"><img src="${esc(src)}" alt=""></div>`;
+  } else {
+    i = Math.max(0, Math.min(s.slides.length - 1, i));
+    T.peek = i;
+    const sl = s.slides[i];
+    const pic = sl.src && ['image', 'title', 'tap'].includes(sl.type) ? sl.src : null;
+    const opts = sl.options || sl.items || (sl.cases ? sl.cases.map((c) => c.name + ': ' + c.text) : null);
+    pk.innerHTML = `
+      <div class="pk-bar">
+        <span class="pk-tag">👁 Only on your screen · pupils are still on slide ${s.slide + 1}</span>
+        <button class="nbtn pk-prev" ${i === 0 ? 'disabled' : ''}>◀</button><b class="pk-n">${i + 1} / ${s.slides.length}</b><button class="nbtn pk-next" ${i === s.slides.length - 1 ? 'disabled' : ''}>▶</button>
+        <span class="spacer"></span>
+        ${i !== s.slide ? '<button class="ghost pk-go">Move everyone to this slide</button>' : ''}
+        <button class="primary pk-back">↩ Back to live slide</button>
+      </div>
+      <div class="pk-body">${pic ? `<img src="${esc(pic)}" alt="">` : `<div class="pk-card"><div class="st-kind">${TYPE_ICON[sl.type] || ''} ${TYPE_LABEL[sl.type] || ''}</div><h1>${esc(sl.title)}</h1>${sl.hint ? `<p class="st-hint">${esc(sl.hint)}</p>` : ''}${opts ? `<ul>${opts.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}${sl.ref ? `<img class="pk-ref" src="${esc(sl.ref)}" alt="">` : ''}</div>`}</div>
+      <div class="pk-strip">${s.slides.map((x, j) => `<button class="pk-th ${j === i ? 'on' : ''} ${j === s.slide ? 'live' : ''}" data-j="${j}" title="${esc(x.title)}">${x.src && ['image', 'title', 'tap'].includes(x.type) ? `<img src="${esc(x.src)}" alt="" loading="lazy">` : `<span>${TYPE_ICON[x.type] || '•'}</span>`}<i>${j + 1}</i></button>`).join('')}</div>`;
+    $('.pk-prev', pk).onclick = () => openPeek(i - 1);
+    $('.pk-next', pk).onclick = () => openPeek(i + 1);
+    const g = $('.pk-go', pk); if (g) g.onclick = () => { act('goto', { i }); closePeek(); };
+    $$('.pk-th', pk).forEach((b) => (b.onclick = () => openPeek(+b.dataset.j)));
+    const on = $('.pk-th.on', pk), strip = $('.pk-strip', pk);
+    if (on) requestAnimationFrame(() => { strip.scrollLeft = on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2; });
+  }
+  $('.pk-back', pk).onclick = closePeek;
+  pk.hidden = false;
+  $('#peekbtn').classList.add('on');
+}
+function closePeek() {
+  T.peek = null;
+  const pk = $('#peek'); if (pk) { pk.hidden = true; pk.innerHTML = ''; }
+  const b = $('#peekbtn'); if (b) b.classList.remove('on');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.st-ref');
+  if (b) openPeek(null, b.dataset.src);
+});
 
 function rosterChip(p, s, sl, online, showDone) {
   return `<button class="rchip ${online.has(p.id) ? '' : 'off'} ${showDone && didSlide(s, p.id, sl) ? 'done' : ''} ${s.spotlight === p.id ? 'spot' : ''} ${p.light ? 'lt-' + p.light : ''} ${p.help ? 'hand' : ''}" data-pid="${p.id}" title="Show this pair’s screen">${avHTML(p.av)}<span>${esc(p.name)}</span>${p.help ? '<b class="hb">✋</b>' : ''}<i class="tick">✓</i></button>`;
@@ -950,7 +1046,7 @@ function renderTeacher() {
   paintTimer($('#ttimer'), s.timer);
   const fb = $('#fbadge');
   fb.hidden = !locked;
-  if (locked) fb.innerHTML = `${s.flash ? `${flashEmoji(s.flash.text)} Laptops showing “${esc(s.flash.text)}”` : '❄️ Laptops frozen'} ${s.timer && s.timer.done ? '<button id="tplus">+30 sec</button>' : ''}<button id="unfz">Unfreeze</button>`;
+  if (locked) fb.innerHTML = `${s.flash ? `${flashEmoji(s.flash.text)} Laptops showing “${esc(s.flash.text)}”` : s.freezeText ? `❄️ Frozen: “${esc(s.freezeText.length > 50 ? s.freezeText.slice(0, 50) + '…' : s.freezeText)}”` : '❄️ Laptops frozen'} ${s.timer && s.timer.done ? '<button id="tplus">+30 sec</button>' : ''}<button id="unfz">Unfreeze</button>`;
   const tp = $('#tplus'); if (tp) tp.onclick = () => act('timerAdd', { sec: 30 });
   if (locked) $('#unfz').onclick = () => act('freeze', { on: false });
 
@@ -1000,7 +1096,8 @@ function renderTeacher() {
 }
 
 const stageHead = (sl, metaId = true) => `
-  <div class="st-head">
+  <div class="st-head ${sl.ref ? 'has-ref' : ''}">
+    ${sl.ref ? `<button class="st-ref" type="button" data-src="${esc(sl.ref)}" title="Show this picture big (pupils’ screens don’t change)"><img src="${esc(sl.ref)}" alt=""><span>🔍</span></button>` : ''}
     <div class="st-kind">${TYPE_ICON[sl.type]} ${TYPE_LABEL[sl.type]}${sl.anon ? ' <span class="anon-b">🕶 Anonymous</span>' : ''}</div>
     <h1>${esc(sl.title)}</h1>
     ${sl.hint ? `<p class="st-hint">${esc(sl.hint)}</p>` : ''}
@@ -1625,24 +1722,58 @@ Object.assign(PUPIL_MOUNT, {
           <span class="dsep"></span>
           ${[4, 10, 22].map((w, i) => `<button class="dsize ${i === 1 ? 'on' : ''}" data-w="${w}" title="Pen size"><i style="width:${w / 1.4 + 4}px;height:${w / 1.4 + 4}px"></i></button>`).join('')}
           <span class="dsep"></span>
+          <button class="dtool" data-t="text" title="Add words: tap where you want them">🔤</button>
           <button class="dtool" data-t="eraser" title="Rubber">🧽</button>
           <button class="dtool" data-t="undo" title="Undo">↩️</button>
           <button class="dtool" data-t="clear" title="Clear">🗑️</button>
         </div>
-        <canvas class="dcanvas" width="1000" height="700"></canvas>
+        <div class="dwrap"><canvas class="dcanvas" width="1000" height="700"></canvas></div>
+        <p class="dtip" hidden>🔤 Tap the picture where you want your words to go.</p>
         <div class="arow"><span class="saved"></span><button class="primary send">Send our drawing ➤</button></div>
       </div>`;
     const cv = $('canvas', main);
     const ctx = cv.getContext('2d');
     const fill = () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); };
     fill();
-    let col = COLS[0], w = 10, eraser = false, drawing = null, dirty = false, loadedOwn = false;
+    let col = COLS[0], w = 10, eraser = false, textMode = false, drawing = null, dirty = false, loadedOwn = false;
+    const dwrap = $('.dwrap', main);
+    const setText = (on) => { textMode = on; $('.dtool[data-t=text]', main).classList.toggle('on', on); $('.dtip', main).hidden = !on; cv.classList.toggle('texting', on); };
+    const placeText = (p) => {
+      const old = $('.dtext', dwrap); if (old) old.remove();
+      const r = cv.getBoundingClientRect();
+      const k = r.width / cv.width;
+      const fs = { 4: 30, 10: 46, 22: 76 }[w] || 46;
+      const inp = document.createElement('input');
+      inp.className = 'dtext'; inp.maxLength = 60; inp.placeholder = 'Type, then press Enter';
+      inp.style.left = p.x * k + 'px'; inp.style.top = (p.y * k - (fs * k) / 2) + 'px';
+      inp.style.fontSize = Math.max(14, fs * k) + 'px'; inp.style.color = col;
+      dwrap.appendChild(inp);
+      inp.focus();
+      setTimeout(() => { if (document.activeElement !== inp && inp.isConnected) inp.focus(); }, 0);
+      let done = false;
+      const commit = () => {
+        if (done) return; done = true;
+        const t = inp.value.trim();
+        inp.remove();
+        if (!t) return;
+        snap();
+        ctx.font = `800 ${fs}px Nunito, 'Segoe UI', sans-serif`;
+        ctx.fillStyle = col; ctx.textBaseline = 'middle';
+        const maxX = cv.width - 10;
+        let x = Math.min(p.x, Math.max(10, maxX - ctx.measureText(t).width));
+        ctx.fillText(t, x, p.y);
+        mark();
+      };
+      inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } if (e.key === 'Escape') { done = true; inp.remove(); } };
+      inp.onblur = commit;
+    };
     const hist = [];
     const snap = () => { try { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 20) hist.shift(); } catch {} };
     const mark = () => { dirty = true; const sv = $('.saved', main); sv.textContent = 'Not sent yet'; sv.className = 'saved'; };
     const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * cv.width, y: ((e.clientY - r.top) / r.height) * cv.height }; };
     cv.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      if (textMode) { placeText(pos(e)); return; }
       try { cv.setPointerCapture(e.pointerId); } catch {}
       snap();
       const p = pos(e);
@@ -1665,11 +1796,12 @@ Object.assign(PUPIL_MOUNT, {
     });
     const up = () => { drawing = null; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
-    $$('.dcol', main).forEach((b) => (b.onclick = () => { col = b.dataset.c; eraser = false; $$('.dcol,.dtool[data-t=eraser]', main).forEach((x) => x.classList.toggle('on', x === b)); }));
+    $$('.dcol', main).forEach((b) => (b.onclick = () => { col = b.dataset.c; eraser = false; $$('.dcol,.dtool[data-t=eraser]', main).forEach((x) => x.classList.toggle('on', x === b)); const ti = $('.dtext', dwrap); if (ti) ti.style.color = col; }));
     $$('.dsize', main).forEach((b) => (b.onclick = () => { w = +b.dataset.w; $$('.dsize', main).forEach((x) => x.classList.toggle('on', x === b)); }));
     $$('.dtool', main).forEach((b) => (b.onclick = () => {
       const t = b.dataset.t;
-      if (t === 'eraser') { eraser = !eraser; b.classList.toggle('on', eraser); $$('.dcol', main).forEach((x) => x.classList.toggle('on', !eraser && x.dataset.c === col)); }
+      if (t === 'text') { setText(!textMode); if (textMode && eraser) { eraser = false; $('.dtool[data-t=eraser]', main).classList.remove('on'); } return; }
+      if (t === 'eraser') { setText(false); eraser = !eraser; b.classList.toggle('on', eraser); $$('.dcol', main).forEach((x) => x.classList.toggle('on', !eraser && x.dataset.c === col)); }
       if (t === 'undo' && hist.length) { ctx.putImageData(hist.pop(), 0, 0); mark(); }
       if (t === 'clear') { snap(); fill(); mark(); }
     }));

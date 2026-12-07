@@ -99,6 +99,15 @@ export function normaliseLesson(raw, base = '') {
     if (sl.timer) sl.timer = clamp(sl.timer | 0, 10, 3600);
     return sl;
   });
+  // every activity remembers the last teaching picture before it, so pupils can look back at it
+  let lastPic = null;
+  for (const sl of slides) {
+    if (sl.type === 'image') { lastPic = sl.src; continue; }
+    if (sl.type === 'title' || sl.type === 'tap') continue;
+    if (sl.ref === false) { delete sl.ref; continue; }
+    if (sl.ref) sl.ref = fix(sl.ref);
+    else if (lastPic) sl.ref = lastPic;
+  }
   if (!slides.length) slides.push({ id: 's1', type: 'title', title: clean(L.title, 80) || 'Lesson' });
   return {
     id: clean(L.id, 40) || 'lesson',
@@ -236,7 +245,8 @@ export class RoomCore {
       }
       case 'freeze':
         s.frozen = !!m.on;
-        if (!m.on) { s.flash = null; if (s.timer && s.timer.done) s.timer = null; }
+        s.freezeText = m.on && m.text ? clean(m.text, 240) : null;
+        if (!m.on) { s.flash = null; s.freezeText = null; if (s.timer && s.timer.done) s.timer = null; }
         break;
       case 'flash': s.flash = { text: clean(m.text, 60) || 'Time to listen', id: rid(6), at: now }; s.frozen = true; break;
       case 'timer': {
@@ -587,7 +597,7 @@ export class RoomCore {
       decks: s.decks,
       slides: s.slides.map((x) => ({ id: x.id, type: x.type, src: x.src })),
       slide: s.slide, cur, total: s.slides.length,
-      frozen: s.frozen, flash: s.flash, chime: s.chime, timer: s.timer,
+      frozen: s.frozen, freezeText: s.freezeText || null, flash: s.flash, chime: s.chime, timer: s.timer,
       reveal: s.reveal, hideNames: anon, quizReveal: revealedQuiz,
       dealMode: s.dealMode, focusQ: s.focusQ,
       me, mine: me ? this.pairWork(pid, sl) : null,
