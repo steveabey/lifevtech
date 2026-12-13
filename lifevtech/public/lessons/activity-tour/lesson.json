@@ -1,0 +1,22 @@
+{
+ "id": "activity-tour",
+ "title": "Activity tour: every way to respond",
+ "subject": "Try-out lesson",
+ "objective": "Try out each kind of activity in the app (digital wellbeing theme).",
+ "cover": "../life-vs-tech/slides/13.webp",
+ "slides": [
+  { "id": "t1", "type": "title", "title": "Activity tour", "sub": "A short lesson that uses every kind of activity.", "src": "../life-vs-tech/slides/13.webp" },
+  { "id": "t2", "type": "cloud", "title": "In one word, how do you feel when you have to stop playing a game?", "hint": "Up to two words. Popular words grow bigger.", "max": 2 },
+  { "id": "t3", "type": "scale", "title": "How distracting is a phone at the dinner table?", "min": 1, "max": 10, "left": "Not at all", "right": "Totally" },
+  { "id": "t4", "type": "rank", "title": "Put these in order of importance on a school night.", "hint": "Most important at the top.", "items": ["😴 Sleep", "📚 Homework", "🍽️ Family dinner", "⚽ Playing outside", "🎮 Gaming", "📺 Watching videos"] },
+  { "id": "t5", "type": "sort", "title": "Helpful, harmful, or does it depend?", "hint": "Tap a card, then tap where it goes.", "items": ["Researching homework online", "Gaming until midnight", "Video-calling grandparents", "Scrolling at the dinner table", "Music while tidying your room", "Watching a video while crossing the road", "Messaging a friend who is upset"], "groups": ["👍 Helpful", "👎 Harmful", "🤔 It depends"], "timer": 180 },
+  { "id": "t6", "type": "image", "title": "Knowing when to unplug", "src": "../life-vs-tech/slides/10.webp" },
+  { "id": "t7", "type": "tap", "title": "Tap the spot that tells YOU most often that it’s time for a break.", "hint": "Tap once. You can move your dot.", "src": "../life-vs-tech/slides/10.webp" },
+  { "id": "t8", "type": "quiz", "title": "Why do games and apps have age limits?", "options": ["To stop you having fun", "To protect you from things you’re not ready for", "Because adults are better at games", "To make games cost more"], "answer": 1, "explain": "Age limits are about keeping you safe, not stopping fun." },
+  { "id": "t9", "type": "quiz", "title": "What is “autoplay”?", "options": ["The next video starts before you choose", "A type of games console", "Turning your device off", "A way to save battery"], "answer": 0, "explain": "Autoplay is one of the “sticky” tricks that keeps you watching." },
+  { "id": "t10", "type": "draw", "title": "Draw a balanced day: some tech, some life.", "hint": "Use your finger, a stylus or the mouse.", "timer": 240 },
+  { "id": "t11", "type": "respond", "title": "Is there anything about being online that worries you?", "hint": "Anonymous: no names appear on the class board.", "anon": true },
+  { "id": "t12", "type": "respond", "title": "Give one top tip for switching off.", "hint": "When answers are shown on laptops, tap ❤️ on the best tips." },
+  { "id": "t13", "type": "poll", "title": "Which activity did you enjoy most?", "options": ["☁️ Word cloud", "🎚️ Scale", "🔢 Rank it", "🗂️ Sort it", "👆 Tap the picture", "❓ Quiz", "🎨 Draw it"] }
+ ]
+}

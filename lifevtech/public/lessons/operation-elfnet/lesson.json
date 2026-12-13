@@ -1,0 +1,902 @@
+{
+ "id": "operation-elfnet",
+ "title": "Operation ElfNet: The Glitch Before Christmas",
+ "objective": "I can make careful, thoughtful choices online about privacy, respect, friendships and wellbeing.",
+ "slides": [
+  {
+   "id": "s01",
+   "type": "title",
+   "src": "slides/01.webp",
+   "title": "Operation ElfNet",
+   "sub": "The Glitch Before Christmas"
+  },
+  {
+   "id": "warm",
+   "type": "cloud",
+   "title": "One word for what makes Christmas special.",
+   "max": 2,
+   "ref": false
+  },
+  {
+   "id": "s02",
+   "type": "image",
+   "src": "slides/02.webp",
+   "title": "The North Pole, 22nd December"
+  },
+  {
+   "id": "s03",
+   "type": "image",
+   "src": "slides/03.webp",
+   "title": "Meet ElfNet"
+  },
+  {
+   "id": "s04",
+   "type": "image",
+   "src": "slides/04.webp",
+   "title": "Four Careless Clicks"
+  },
+  {
+   "id": "s05",
+   "type": "image",
+   "src": "slides/05.webp",
+   "title": "Cracks in ElfNet"
+  },
+  {
+   "id": "s06",
+   "type": "image",
+   "src": "slides/06.webp",
+   "title": "The Glitch"
+  },
+  {
+   "id": "s07",
+   "type": "image",
+   "src": "slides/07.webp",
+   "title": "The Message"
+  },
+  {
+   "id": "s08",
+   "type": "image",
+   "src": "slides/08.webp",
+   "title": "Santa Needs You"
+  },
+  {
+   "id": "s09",
+   "type": "image",
+   "src": "slides/09.webp",
+   "title": "Your Mission"
+  },
+  {
+   "id": "s10",
+   "type": "image",
+   "src": "slides/10.webp",
+   "title": "Mission Rules"
+  },
+  {
+   "id": "s11",
+   "type": "image",
+   "src": "slides/11.webp",
+   "title": "Room 1: The Tablet Photo"
+  },
+  {
+   "id": "s12",
+   "type": "image",
+   "src": "slides/12.webp",
+   "title": "Room 1 Challenge"
+  },
+  {
+   "id": "r1",
+   "type": "room",
+   "title": "Room 1: The Tablet Photo",
+   "letter": "N",
+   "group": "ElfNet",
+   "timer": 360,
+   "ref": "slides/11.webp",
+   "steps": [
+    {
+     "id": "tap",
+     "type": "tap",
+     "src": "slides/11.webp",
+     "title": "Tap every detail in Tinsel’s photo that gives away too much.",
+     "hint": "There are 6 clues. Find at least 5. Careful: 3 wrong taps in a row and The Glitch freezes you for 5 seconds!",
+     "need": 5,
+     "ar": 1.7916666666666667,
+     "targets": [
+      {
+       "x": 0.551,
+       "y": 0.432,
+       "r": 0.046,
+       "label": "House number 1225 in the window"
+      },
+      {
+       "x": 0.729,
+       "y": 0.56,
+       "r": 0.062,
+       "label": "School jumper with its logo"
+      },
+      {
+       "x": 0.714,
+       "y": 0.247,
+       "w": 0.21,
+       "h": 0.085,
+       "label": "Location tag: Snowdrop Lane"
+      },
+      {
+       "x": 0.874,
+       "y": 0.349,
+       "r": 0.048,
+       "label": "Calendar: Away 27th–30th"
+      },
+      {
+       "x": 0.528,
+       "y": 0.607,
+       "r": 0.04,
+       "label": "Card with her full name"
+      },
+      {
+       "x": 0.612,
+       "y": 0.847,
+       "r": 0.034,
+       "label": "Dog’s name tag: Sally"
+      }
+     ]
+    },
+    {
+     "id": "rank",
+     "type": "rank",
+     "title": "Rank these from MOST risky to LEAST risky to post.",
+     "hint": "Talk about it: which two are much more dangerous together?",
+     "items": [
+      "Your first name",
+      "“We’re away till Tuesday”",
+      "Your favourite Christmas song",
+      "A photo in your school uniform",
+      "Your street name"
+     ]
+    },
+    {
+     "id": "quiz",
+     "type": "quiz",
+     "title": "Tinsel deletes the photo after 10 minutes. Which is true?",
+     "options": [
+      "It’s safe now, because it’s deleted",
+      "It’s safe, because her account is private",
+      "It’s only a problem if lots of people liked it",
+      "She can’t be sure who saw, saved or screenshotted it"
+     ],
+     "answer": 3,
+     "explain": "Deleting doesn’t delete screenshots. A private account still has followers, and any follower can save a copy."
+    },
+    {
+     "id": "resp",
+     "type": "respond",
+     "title": "Rewrite Tinsel’s post so she can still share her excitement safely.",
+     "hint": "What would you keep? What would you take out?"
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "type": "image",
+   "src": "slides/13.webp",
+   "title": "Room 2: The Workshop Group Chat"
+  },
+  {
+   "id": "s14",
+   "type": "image",
+   "src": "slides/14.webp",
+   "title": "Room 2 Challenge"
+  },
+  {
+   "id": "r2",
+   "type": "room",
+   "title": "Room 2: The Workshop Group Chat",
+   "letter": "K",
+   "group": "ElfNet",
+   "timer": 360,
+   "ref": "slides/13.webp",
+   "steps": [
+    {
+     "id": "sort",
+     "type": "sort",
+     "title": "Sort the messages from the workshop chat.",
+     "hint": "Some messages pretend to be jokes. Get at least 5 of 6 right.",
+     "groups": [
+      "Kind",
+      "Unkind",
+      "Sounds like a joke but hurts"
+     ],
+     "items": [
+      "lol classic Blitzen 😂😂",
+      "Is he okay though?",
+      "Just a joke, chill",
+      "He’s useless, ban him from the sleigh",
+      "Blitzen, want help practising landings tomorrow?",
+      "👀👀👀"
+     ],
+     "answers": [
+      2,
+      0,
+      2,
+      1,
+      0,
+      2
+     ],
+     "need": 5,
+     "explain": "Laughing emojis, “just a joke” and staring eyes all join in, even though they look harmless."
+    },
+    {
+     "id": "scale",
+     "type": "scale",
+     "title": "Seeing the poll, saying nothing and scrolling past is…",
+     "min": 1,
+     "max": 5,
+     "left": "Totally fine",
+     "right": "Part of the problem"
+    },
+    {
+     "id": "why",
+     "type": "respond",
+     "title": "Explain your number. Start with “because…”"
+    },
+    {
+     "id": "rank",
+     "type": "rank",
+     "title": "Rank these elves from MOST helpful to LEAST helpful.",
+     "hint": "There’s no single right answer. Be ready to explain your top choice.",
+     "items": [
+      "Comet left the chat",
+      "Vixen posted “This isn’t funny”",
+      "Cupid messaged Blitzen privately: “You okay?”",
+      "Dasher screenshotted it and showed Mrs Claus"
+     ]
+    },
+    {
+     "id": "quiz",
+     "type": "quiz",
+     "title": "The poll-maker says: “It was just a joke. Nobody meant to hurt him.” What matters most?",
+     "options": [
+      "What the poll-maker meant",
+      "How it made Blitzen feel",
+      "Whether the poll gets deleted",
+      "How many elves actually voted"
+     ],
+     "answer": 1,
+     "explain": "Whether something is unkind depends on its effect, not just on what was meant."
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "type": "image",
+   "src": "slides/15.webp",
+   "title": "Room 3: The Generous Stranger"
+  },
+  {
+   "id": "s16",
+   "type": "image",
+   "src": "slides/16.webp",
+   "title": "Room 3 Challenge"
+  },
+  {
+   "id": "r3",
+   "type": "room",
+   "title": "Room 3: The Generous Stranger",
+   "letter": "T",
+   "group": "ElfNet",
+   "timer": 360,
+   "ref": "slides/15.webp",
+   "steps": [
+    {
+     "id": "sort",
+     "type": "sort",
+     "title": "SnowPal’s messages, in the order they were sent. Normal, or red flag?",
+     "hint": "When did it START going wrong? Get at least 6 of 7 right.",
+     "groups": [
+      "🟢 Normal",
+      "🚩 Red flag"
+     ],
+     "items": [
+      "1. “gg! you’re really good”",
+      "2. “want some free gems?”",
+      "3. “you’re a better friend than the elves at your workshop”",
+      "4. “what’s your real name?”",
+      "5. “don’t tell your mum, she’ll just stop you playing”",
+      "6. “send me your login and I’ll add a Christmas surprise”",
+      "7. “what’s your address? I want to post you a real present”"
+     ],
+     "answers": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "need": 6,
+     "explain": "The warning signs started early: gifts to build trust, then trying to turn Jingle away from his real friends."
+    },
+    {
+     "id": "q1",
+     "type": "quiz",
+     "title": "Which message is the BIGGEST warning sign?",
+     "hint": "Two answers look right. Which one makes all the others possible?",
+     "options": [
+      "Asking for the login",
+      "Asking for the address",
+      "“Don’t tell your mum”",
+      "Giving free gems"
+     ],
+     "answer": 2,
+     "explain": "Secrecy is what lets everything else happen. A safe friend never asks you to keep secrets from the adults who look after you."
+    },
+    {
+     "id": "q2",
+     "type": "quiz",
+     "title": "Jingle feels embarrassed and worries he’ll get in trouble. What should he do?",
+     "options": [
+      "Block SnowPal and tell nobody",
+      "Ask his best friend what to do",
+      "Tell a trusted adult and report the account, even though it feels embarrassing",
+      "Stop playing games forever"
+     ],
+     "answer": 2,
+     "explain": "Blocking helps, but a trusted adult can make sure SnowPal can’t do this to anyone else."
+    },
+    {
+     "id": "resp",
+     "type": "respond",
+     "title": "Should Jingle reply to SnowPal at all? If yes, write the message. If no, explain why not."
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "type": "image",
+   "src": "slides/17.webp",
+   "title": "Room 4: The Twelve Hours of Screen Time"
+  },
+  {
+   "id": "s18",
+   "type": "image",
+   "src": "slides/18.webp",
+   "title": "Room 4 Challenge"
+  },
+  {
+   "id": "r4",
+   "type": "room",
+   "title": "Room 4: The Twelve Hours of Screen Time",
+   "letter": "H",
+   "group": "ElfNet",
+   "timer": 360,
+   "ref": "slides/17.webp",
+   "steps": [
+    {
+     "id": "cloud",
+     "type": "cloud",
+     "title": "One word for how you feel after too long on a screen.",
+     "max": 2
+    },
+    {
+     "id": "scale",
+     "type": "scale",
+     "title": "Be honest: over the holidays, I think my screen time will be…",
+     "anon": true,
+     "min": 1,
+     "max": 5,
+     "left": "Way too little",
+     "right": "Way too much"
+    },
+    {
+     "id": "quiz",
+     "type": "quiz",
+     "title": "Why did Holly feel worse the next day, not better, after all that fun?",
+     "options": [
+      "The game was too difficult",
+      "Her sleep, movement and friendships all lost out",
+      "Gaming is always bad for you",
+      "She played the wrong kind of game"
+     ],
+     "answer": 1,
+     "explain": "The problem was balance, not the game itself."
+    },
+    {
+     "id": "rank",
+     "type": "rank",
+     "title": "Rank these Christmas Day choices from BEST to WORST.",
+     "hint": "The Glitch only checks the very best and the very worst. Two of these are screen time and still good choices!",
+     "items": [
+      "An online game with your cousins",
+      "A screen in your bedroom overnight",
+      "A walk after dinner",
+      "Scrolling while Grandma is talking to you",
+      "A film together as a family"
+     ],
+     "answer": [
+      2,
+      4,
+      0,
+      3,
+      1
+     ],
+     "check": "ends",
+     "explain": "Screens with people you love can be a great choice. Screens that steal sleep or ignore people are not."
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "type": "image",
+   "src": "slides/19.webp",
+   "title": "Room 5: The Glitch’s Mirror"
+  },
+  {
+   "id": "s20",
+   "type": "image",
+   "src": "slides/20.webp",
+   "title": "Room 5 Challenge"
+  },
+  {
+   "id": "r5",
+   "type": "room",
+   "title": "Room 5: The Glitch’s Mirror",
+   "letter": "I",
+   "group": "ElfNet",
+   "timer": 360,
+   "ref": false,
+   "need": 4,
+   "sub": "Quickfire! Get at least 4 out of 5.",
+   "steps": [
+    {
+     "id": "q1",
+     "type": "quiz",
+     "title": "Your cousin posts a funny photo of you opening presents. You hate it. What is the best first step?",
+     "options": [
+      "Post an embarrassing photo of them back",
+      "Comment “DELETE THIS NOW”",
+      "Ask them privately to take it down, and tell an adult if they won’t",
+      "Say nothing, it’s only one photo"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "q2",
+     "type": "quiz",
+     "title": "A video says: “Type your password in the comments to win a free console!” Who is most likely behind it?",
+     "options": [
+      "The console company",
+      "Someone trying to steal accounts",
+      "A YouTuber being kind",
+      "It’s fine if lots of people have commented"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "q3",
+     "type": "quiz",
+     "title": "A message says: “Don’t add her, nobody likes her.” Everyone sends a 👍. What does the 👍 do?",
+     "options": [
+      "Nothing, it’s just an emoji",
+      "It joins in with leaving someone out",
+      "It shows you are being polite",
+      "It only matters if she sees it"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "q4",
+     "type": "quiz",
+     "title": "You’ve been gaming for two hours and your eyes feel tired. What is the most sensible thing to do?",
+     "options": [
+      "Turn the brightness down and carry on",
+      "Take a proper break away from the screen",
+      "Switch to watching videos instead",
+      "Play faster so you finish sooner"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "q5",
+     "type": "quiz",
+     "title": "An online friend you’ve known for a year asks to meet up at the shopping centre. They say they’re 10. What should you do?",
+     "options": [
+      "Go, because you’ve known them for a year",
+      "Go, but take a friend",
+      "Tell a trusted adult and don’t arrange anything yourself",
+      "Ask them to send a photo to prove their age"
+     ],
+     "answer": 2
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "type": "image",
+   "src": "slides/21.webp",
+   "title": "The Master Lock"
+  },
+  {
+   "id": "s22",
+   "type": "image",
+   "src": "slides/22.webp",
+   "title": "The Glitch’s Last Laugh"
+  },
+  {
+   "id": "lock1",
+   "type": "room",
+   "title": "The Master Lock",
+   "group": "ElfNet",
+   "timer": 240,
+   "ref": "slides/21.webp",
+   "steps": [
+    {
+     "id": "lock",
+     "type": "lock",
+     "title": "Unscramble the letters to unlock ElfNet.",
+     "tiles": "NKTHI",
+     "answer": "THINK",
+     "riddle": "It’s the one thing The Glitch can’t survive. You should do it before you post, click, share or reply.",
+     "lockHint": "It starts with T and ends with K."
+    }
+   ]
+  },
+  {
+   "id": "s23",
+   "type": "image",
+   "src": "slides/23.webp",
+   "title": "ElfNet Is Free!"
+  },
+  {
+   "id": "s24",
+   "type": "image",
+   "src": "slides/24.webp",
+   "title": "One Last Trick"
+  },
+  {
+   "id": "s25",
+   "type": "image",
+   "src": "slides/25.webp",
+   "title": "Santa’s Sat-Nav"
+  },
+  {
+   "id": "s26",
+   "type": "image",
+   "src": "slides/26.webp",
+   "title": "Stop 1: The Snowy Cottage"
+  },
+  {
+   "id": "st1",
+   "type": "room",
+   "title": "Stop 1: The Snowy Cottage",
+   "letter": "1",
+   "group": "Sat-Nav",
+   "timer": 300,
+   "ref": "slides/26.webp",
+   "steps": [
+    {
+     "id": "scale",
+     "type": "scale",
+     "title": "How difficult is this choice for Mia?",
+     "min": 1,
+     "max": 5,
+     "left": "Very easy",
+     "right": "Very difficult"
+    },
+    {
+     "id": "quiz",
+     "type": "quiz",
+     "title": "Why do games have age ratings?",
+     "options": [
+      "Because the games are too hard for younger children",
+      "Because they can contain things that upset or harm younger children, like violence or chatting with strangers",
+      "So that shops can charge more",
+      "They’re just a suggestion and don’t really matter"
+     ],
+     "answer": 1,
+     "explain": "Age ratings are about content and contact, not about how difficult the game is."
+    },
+    {
+     "id": "resp",
+     "type": "respond",
+     "title": "Write what Mia could say to say no without losing her friends."
+    }
+   ]
+  },
+  {
+   "id": "s27",
+   "type": "image",
+   "src": "slides/27.webp",
+   "title": "Stop 2: The Lighthouse"
+  },
+  {
+   "id": "st2",
+   "type": "room",
+   "title": "Stop 2: The Lighthouse",
+   "letter": "2",
+   "group": "Sat-Nav",
+   "timer": 300,
+   "ref": "slides/27.webp",
+   "steps": [
+    {
+     "id": "tap",
+     "type": "tap",
+     "src": "slides/27.webp",
+     "title": "Find the 4 clues that this video is fake.",
+     "hint": "Find all 4. Three wrong taps in a row and The Glitch freezes you!",
+     "need": 4,
+     "ar": 1.7916666666666667,
+     "targets": [
+      {
+       "x": 0.37,
+       "y": 0.368,
+       "w": 0.26,
+       "h": 0.075,
+       "label": "Odd account name: R3al_Santa_0fficial"
+      },
+      {
+       "x": 0.68,
+       "y": 0.368,
+       "w": 0.16,
+       "h": 0.075,
+       "label": "Strange date: posted on 25th December"
+      },
+      {
+       "x": 0.5,
+       "y": 0.771,
+       "w": 0.52,
+       "h": 0.085,
+       "label": "“Share before it’s deleted!!” pressure"
+      },
+      {
+       "x": 0.66,
+       "y": 0.565,
+       "w": 0.14,
+       "h": 0.27,
+       "label": "Jumbled writing on the signpost"
+      }
+     ]
+    },
+    {
+     "id": "rank",
+     "type": "rank",
+     "title": "Rank the BEST to WORST ways to check if something online is real.",
+     "hint": "The Glitch checks which one is the worst.",
+     "items": [
+      "Count how many likes it has",
+      "Check a trusted news website",
+      "Ask a trusted adult",
+      "Look carefully at who posted it"
+     ],
+     "answer": [
+      2,
+      1,
+      3,
+      0
+     ],
+     "check": "last",
+     "explain": "Likes only tell you how many people saw something, not whether it’s true."
+    },
+    {
+     "id": "quiz",
+     "type": "quiz",
+     "title": "Two million people have shared it. Does that make it true?",
+     "options": [
+      "Yes, that many people can’t all be wrong",
+      "No, lots of shares only means lots of people saw it",
+      "Yes, if a famous person shared it",
+      "Only if it has a blue tick"
+     ],
+     "answer": 1
+    }
+   ]
+  },
+  {
+   "id": "s28",
+   "type": "image",
+   "src": "slides/28.webp",
+   "title": "Stop 3: The Tall Flats"
+  },
+  {
+   "id": "st3",
+   "type": "room",
+   "title": "Stop 3: The Tall Flats",
+   "letter": "5",
+   "group": "Sat-Nav",
+   "timer": 300,
+   "ref": "slides/28.webp",
+   "steps": [
+    {
+     "id": "poll",
+     "type": "poll",
+     "title": "Should grown-ups post photos and videos of their own children?",
+     "options": [
+      "Yes",
+      "No",
+      "It depends"
+     ]
+    },
+    {
+     "id": "why",
+     "type": "respond",
+     "title": "Finish the sentence: “It depends on…” or explain your answer."
+    },
+    {
+     "id": "quiz",
+     "type": "quiz",
+     "title": "What is the most important thing Ben’s dad forgot to do?",
+     "options": [
+      "Turn the comments off",
+      "Make his account private",
+      "Ask Ben if he was happy for it to be posted",
+      "Add a funny caption"
+     ],
+     "answer": 2,
+     "explain": "Asking first matters for everyone, including grown-ups posting about children."
+    },
+    {
+     "id": "resp",
+     "type": "respond",
+     "title": "Write what Ben could say to his dad, kindly but clearly."
+    }
+   ]
+  },
+  {
+   "id": "s29",
+   "type": "image",
+   "src": "slides/29.webp",
+   "title": "Stop 4: The Farmhouse"
+  },
+  {
+   "id": "st4",
+   "type": "room",
+   "title": "Stop 4: The Farmhouse",
+   "letter": "2",
+   "group": "Sat-Nav",
+   "timer": 300,
+   "ref": "slides/29.webp",
+   "steps": [
+    {
+     "id": "rank",
+     "type": "rank",
+     "title": "Put Ava’s next steps in order.",
+     "hint": "The Glitch checks the first step.",
+     "items": [
+      "Help work out how to put it right",
+      "Tell her mum straight away",
+      "Agree a rule about saved cards for the future",
+      "Say sorry and explain what happened"
+     ],
+     "answer": [
+      1,
+      3,
+      0,
+      2
+     ],
+     "check": "first"
+    },
+    {
+     "id": "quiz",
+     "type": "quiz",
+     "title": "What is the most honest first step for Ava?",
+     "options": [
+      "Spend the coins quickly before anyone notices",
+      "Wait and see if her mum notices",
+      "Tell her mum now, even though it’s scary",
+      "Ask her online friends to give the coins back"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "scale",
+     "type": "scale",
+     "title": "How serious is what Ava did?",
+     "min": 1,
+     "max": 5,
+     "left": "Not serious",
+     "right": "Very serious"
+    },
+    {
+     "id": "why",
+     "type": "respond",
+     "title": "Explain your number."
+    }
+   ]
+  },
+  {
+   "id": "s30",
+   "type": "image",
+   "src": "slides/30.webp",
+   "title": "The Final Lock"
+  },
+  {
+   "id": "lock2",
+   "type": "room",
+   "title": "The Final Lock",
+   "group": "Sat-Nav",
+   "timer": 180,
+   "ref": "slides/30.webp",
+   "steps": [
+    {
+     "id": "lock",
+     "type": "lock",
+     "title": "Put the numbers in order to unlock the Sat-Nav.",
+     "tiles": "1252",
+     "answer": "2512",
+     "riddle": "Santa’s sleigh only flies on one night of the year. Put the numbers in order and you’ll find the date.",
+     "lockHint": "Christmas Day: the day first, then the month."
+    }
+   ]
+  },
+  {
+   "id": "s31",
+   "type": "image",
+   "src": "slides/31.webp",
+   "title": "Lift Off!"
+  },
+  {
+   "id": "s32",
+   "type": "image",
+   "src": "slides/32.webp",
+   "title": "Where The Glitch Went"
+  },
+  {
+   "id": "end1",
+   "type": "cloud",
+   "title": "One word The Glitch hates most.",
+   "max": 2,
+   "ref": false
+  },
+  {
+   "id": "sc1",
+   "type": "scale",
+   "title": "I can explain why details are riskier when they are combined.",
+   "min": 1,
+   "max": 5,
+   "left": "Not yet",
+   "right": "Definitely",
+   "ref": false
+  },
+  {
+   "id": "sc2",
+   "type": "scale",
+   "title": "I can explain what an upstander does online.",
+   "min": 1,
+   "max": 5,
+   "left": "Not yet",
+   "right": "Definitely",
+   "ref": false
+  },
+  {
+   "id": "sc3",
+   "type": "scale",
+   "title": "I can name three warning signs of an unsafe online friendship.",
+   "min": 1,
+   "max": 5,
+   "left": "Not yet",
+   "right": "Definitely",
+   "ref": false
+  },
+  {
+   "id": "sc4",
+   "type": "scale",
+   "title": "I can plan a balanced day with screens in it.",
+   "min": 1,
+   "max": 5,
+   "left": "Not yet",
+   "right": "Definitely",
+   "ref": false
+  },
+  {
+   "id": "rule",
+   "type": "respond",
+   "title": "Write one ElfNet rule that would keep The Glitch out over the holidays.",
+   "ref": false
+  },
+  {
+   "id": "s33",
+   "type": "image",
+   "src": "slides/33.webp",
+   "title": "Thank You, Digital Elves"
+  }
+ ]
+}
