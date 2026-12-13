@@ -43,7 +43,9 @@ export const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐯', '🐨', '🐙', 
 export const OBJECTIVE = 'I can explain how using technology can be a distraction from other things, in both a positive and negative way.';
 export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O
 export const MAX_PAIRS = 40;
-export const SLIDE_TYPES = ['title', 'image', 'cards', 'respond', 'split', 'poll', 'deal', 'task', 'cloud', 'scale', 'rank', 'sort', 'draw', 'tap', 'quiz', 'cases'];
+export const SLIDE_TYPES = ['title', 'image', 'cards', 'respond', 'split', 'poll', 'deal', 'task', 'cloud', 'scale', 'rank', 'sort', 'draw', 'tap', 'quiz', 'cases', 'room'];
+export const STEP_TYPES = ['quiz', 'sort', 'rank', 'tap', 'scale', 'respond', 'cloud', 'draw', 'poll', 'lock'];
+export const HINTS_PER_PAIR = 3;
 const VOTE_TYPES = ['poll', 'scale', 'rank', 'sort', 'tap', 'quiz'];
 const MAX_RESP_PER_SLIDE = 6;
 const MAX_BOARD = 40;
@@ -76,11 +78,9 @@ export function normaliseLesson(raw, base = '') {
   };
   const decks = L.decks ? { life: mkDeck(L.decks.life, 'life', DEFAULT_DECKS.life), tech: mkDeck(L.decks.tech, 'tech', DEFAULT_DECKS.tech) } : clone(DEFAULT_DECKS);
   const seen = new Set();
-  const slides = (Array.isArray(L.slides) ? L.slides : []).filter((x) => x && SLIDE_TYPES.includes(x.type)).slice(0, 80).map((x, i) => {
+  const uid = (want) => { let id = want; while (seen.has(id)) id += '_'; seen.add(id); return id; };
+  const norm = (x, id) => {
     const sl = clone(x);
-    let id = clean(sl.id, 20) || 'x' + (i + 1);
-    while (seen.has(id)) id += '_';
-    seen.add(id);
     sl.id = id;
     if (sl.src) sl.src = fix(sl.src);
     sl.title = clean(sl.title, 200) || ' ';
@@ -97,6 +97,35 @@ export function normaliseLesson(raw, base = '') {
     if (sl.type === 'quiz') sl.answer = clamp(sl.answer | 0, 0, sl.options.length - 1);
     if (sl.type === 'cloud') sl.max = clamp(sl.max | 0 || 3, 1, 6);
     if (sl.timer) sl.timer = clamp(sl.timer | 0, 10, 3600);
+    // ---- marking (used inside escape rooms) ----
+    if (sl.type === 'sort' && Array.isArray(sl.answers)) sl.answers = sl.items.map((_, k) => clamp(sl.answers[k] | 0, 0, sl.groups.length - 1));
+    else if (sl.type === 'sort') delete sl.answers;
+    if (sl.type === 'rank') {
+      const n = sl.items.length;
+      const a = Array.isArray(sl.answer) ? sl.answer.map((v) => v | 0) : null;
+      if (a && a.length === n && new Set(a).size === n && a.every((v) => v >= 0 && v < n)) { sl.answer = a; sl.check = ['all', 'ends', 'first', 'last'].includes(sl.check) ? sl.check : 'all'; }
+      else { delete sl.answer; delete sl.check; }
+    }
+    if (sl.type === 'tap' && Array.isArray(sl.targets) && sl.targets.length) {
+      sl.targets = sl.targets.slice(0, 12).map((t, k) => ({ x: clamp(+t.x || 0, 0, 1), y: clamp(+t.y || 0, 0, 1), r: clamp(+t.r || 0.06, 0.01, 0.4), ...(+t.w > 0 && +t.h > 0 ? { w: clamp(+t.w, 0.01, 1), h: clamp(+t.h, 0.01, 1) } : {}), label: clean(t.label, 50) || 'Clue ' + (k + 1) }));
+      sl.need = clamp(sl.need | 0 || sl.targets.length, 1, sl.targets.length);
+      sl.ar = +sl.ar > 0 ? +sl.ar : 16 / 9;
+    } else if (sl.type === 'tap') delete sl.targets;
+    if (sl.type === 'sort' && sl.answers) sl.need = clamp(sl.need | 0 || sl.items.length, 1, sl.items.length);
+    if (sl.type === 'lock') { sl.answer = clean(sl.answer, 20).toUpperCase().replace(/\s+/g, ''); sl.lockHint = clean(sl.lockHint, 120); sl.riddle = clean(sl.riddle, 300); sl.tiles = clean(sl.tiles, 40); }
+    if (sl.explain) sl.explain = clean(sl.explain, 300);
+    return sl;
+  };
+  const slides = (Array.isArray(L.slides) ? L.slides : []).filter((x) => x && SLIDE_TYPES.includes(x.type)).slice(0, 80).map((x, i) => {
+    const sl = norm(x, uid(clean(x.id, 20) || 'x' + (i + 1)));
+    if (sl.type === 'room') {
+      sl.timer = clamp(sl.timer | 0 || 360, 30, 3600);
+      sl.letter = clean(sl.letter, 6);
+      sl.group = clean(sl.group, 30) || 'Password';
+      sl.need = sl.need ? clamp(sl.need | 0, 1, 20) : 0;
+      sl.steps = (Array.isArray(x.steps) ? x.steps : []).filter((y) => y && STEP_TYPES.includes(y.type)).slice(0, 12).map((y, k) => norm(y, uid(sl.id + '_' + (clean(y.id, 12) || k + 1))));
+      if (!sl.steps.length) sl.steps = [norm({ type: 'respond', title: 'What did you learn?' }, uid(sl.id + '_1'))];
+    }
     return sl;
   });
   // every activity remembers the last teaching picture before it, so pupils can look back at it
@@ -104,9 +133,15 @@ export function normaliseLesson(raw, base = '') {
   for (const sl of slides) {
     if (sl.type === 'image') { lastPic = sl.src; continue; }
     if (sl.type === 'title' || sl.type === 'tap') continue;
-    if (sl.ref === false) { delete sl.ref; continue; }
+    if (sl.ref === false) { delete sl.ref; if (sl.steps) for (const st of sl.steps) if (st.ref) st.ref = fix(st.ref); continue; }
     if (sl.ref) sl.ref = fix(sl.ref);
     else if (lastPic) sl.ref = lastPic;
+    if (sl.steps) for (const st of sl.steps) {
+      if (st.type === 'tap') continue;
+      if (st.ref === false) { delete st.ref; continue; }
+      st.ref = st.ref ? fix(st.ref) : sl.ref;
+      if (!st.ref) delete st.ref;
+    }
   }
   if (!slides.length) slides.push({ id: 's1', type: 'title', title: clean(L.title, 80) || 'Lesson' });
   return {
@@ -130,6 +165,7 @@ export function freshState(code, teacherKey, lesson) {
     reveal: false, hideNames: false, chime: true,
     dealMode: 2, focusQ: 0,
     pairs: {}, responses: {}, polls: {}, deals: {}, tasks: {}, drawings: {}, quizReveal: {}, cases: {},
+    rooms: {}, rp: {}, board: null, review: null, arcade: true,
     ended: false,
   };
 }
@@ -227,6 +263,7 @@ export class RoomCore {
     if (!t || t.paused || t.done) return;
     if (Date.now() < t.end - 60) return this.armTimer();
     t.done = true; t.end = Date.now();
+    if (t.room && s.rooms && s.rooms[t.room]) { s.rooms[t.room].done = true; s.rooms[t.room].closed = Date.now(); }
     if (t.freeze !== false) {
       s.frozen = true;
       s.flash = { text: 'Time’s up!', id: rid(6), at: Date.now() };
@@ -240,7 +277,7 @@ export class RoomCore {
     switch (m.a) {
       case 'goto': {
         const i = clamp(m.i | 0, 0, s.slides.length - 1);
-        if (i !== s.slide) { s.slide = i; s.reveal = false; s.share = false; }
+        if (i !== s.slide) { s.slide = i; s.reveal = false; s.share = false; s.review = null; s.board = null; }
         break;
       }
       case 'freeze':
@@ -270,6 +307,7 @@ export class RoomCore {
         const add = clamp(Math.round(+m.sec || 30), 5, 600) * 1000;
         if (t.done) {
           t.done = false; t.end = now + add; t.dur = add;
+          if (t.room && s.rooms && s.rooms[t.room]) s.rooms[t.room].done = false;
           if (s.flash && /Time/.test(s.flash.text)) { s.flash = null; s.frozen = false; }
         } else {
           if (t.paused) t.left += add; else t.end += add;
@@ -340,6 +378,7 @@ export class RoomCore {
         delete s.deals[id];
         delete s.tasks[id];
         if (s.cases) delete s.cases[id];
+        if (s.rp) delete s.rp[id];
         for (const k in s.responses) s.responses[k] = s.responses[k].filter((r) => r.pairId !== id);
         for (const k in s.polls) delete s.polls[k][id];
         for (const k in s.drawings) { const d = s.drawings[k][id]; if (d) { this.dropBlob(d.id); delete s.drawings[k][id]; } }
@@ -380,6 +419,38 @@ export class RoomCore {
         if (sl.type === 'cases' && s.cases) for (const k of Object.keys(s.cases)) if (s.cases[k].slide === sl.id) delete s.cases[k];
         break;
       }
+      case 'roomStart': {
+        const sl = this.currentSlide();
+        if (sl.type !== 'room') break;
+        const R = (s.rooms ||= {});
+        if (R[sl.id] && !R[sl.id].done) break;
+        if (R[sl.id] && R[sl.id].done && !m.again) break;
+        R[sl.id] = { start: now, done: false };
+        if (m.again) for (const pid of Object.keys(s.rp || {})) if (s.rp[pid][sl.id] && !s.rp[pid][sl.id].cracked) s.rp[pid][sl.id].fails = s.rp[pid][sl.id].fails || 0;
+        const sec = clamp(Math.round(+m.sec || sl.timer || 360), 10, 3600);
+        s.timer = { id: rid(6), dur: sec * 1000, end: now + sec * 1000, paused: false, left: null, done: false, freeze: true, room: sl.id };
+        s.frozen = false; s.flash = null; s.freezeText = null; s.review = null; s.board = null;
+        this.armTimer();
+        break;
+      }
+      case 'roomEnd': {
+        const sl = this.currentSlide();
+        const r = sl.type === 'room' && s.rooms && s.rooms[sl.id];
+        if (!r || r.done) break;
+        r.done = true; r.closed = now;
+        if (s.timer && s.timer.room === sl.id) { s.timer.done = true; s.timer.end = now; this.armTimer(); }
+        s.frozen = true; s.flash = { text: 'Time’s up!', id: rid(6), at: now };
+        break;
+      }
+      case 'review': {
+        const sl = this.currentSlide();
+        if (sl.type !== 'room' || m.i == null || m.i < 0) { s.review = null; break; }
+        s.review = { room: sl.id, i: clamp(m.i | 0, 0, sl.steps.length - 1) };
+        s.board = null; s.frozen = false; s.flash = null; s.freezeText = null;
+        break;
+      }
+      case 'board': s.board = ['room', 'total'].includes(m.kind) ? m.kind : null; if (s.board) { s.review = null; s.flash = null; s.frozen = false; } break;
+      case 'arcade': s.arcade = !!m.on; break;
       case 'end': s.ended = true; s.frozen = false; s.flash = null; s.timer = null; this.armTimer(); break;
     }
   }
@@ -392,7 +463,17 @@ export class RoomCore {
     const me = s.pairs[pid];
     if (!pid || !me || s.ended) return;
     if (s.frozen || s.flash) return; // screens frozen: ignore input
-    const sl = this.currentSlide();
+    let sl = this.currentSlide();
+    if (sl.type === 'room') {
+      if (m.a === 'help' || m.a === 'light') { /* fine */ }
+      else if (m.a === 'rgo' || m.a === 'unlock' || m.a === 'hint') return this.roomAct(pid, sl, m);
+      else {
+        const st = this.roomOpen(sl) && sl.steps.find((x) => x.id === m.slideId);
+        const rec = this.rec(pid, sl.id);
+        if (!st || rec.cracked) return;
+        sl = st;
+      }
+    }
     switch (m.a) {
       case 'help': me.help = !!m.on; break;
       case 'light': me.light = ['green', 'amber', 'red'].includes(m.v) ? m.v : null; break;
@@ -446,7 +527,22 @@ export class RoomCore {
         } else if (sl.type === 'tap') {
           const x = +m.x, y = +m.y;
           if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-          val = { x: clamp(Math.round(x * 1000) / 1000, 0, 1), y: clamp(Math.round(y * 1000) / 1000, 0, 1) };
+          if (sl.targets) {
+            const old = (s.polls[sl.id] || {})[pid] || { found: [], miss: 0, streak: 0, cool: 0 };
+            val = { ...old, found: old.found.slice() };
+            const now = Date.now();
+            if (val.cool && now < val.cool) return;
+            const inside = (t) => {
+              if (t.w) return Math.abs(x - t.x) <= t.w / 2 && Math.abs(y - t.y) <= t.h / 2;
+              const dx = (x - t.x) / t.r, dy = (y - t.y) / (t.r * sl.ar);
+              return dx * dx + dy * dy <= 1;
+            };
+            const hit = sl.targets.findIndex((t, k) => inside(t) && !val.found.includes(k));
+            const again = sl.targets.some(inside);
+            if (hit >= 0) { val.found.push(hit); val.streak = 0; }
+            else if (!again) { val.miss++; val.streak++; if (val.streak >= 3) { val.cool = now + 5000; val.streak = 0; } }
+            else return;
+          } else val = { x: clamp(Math.round(x * 1000) / 1000, 0, 1), y: clamp(Math.round(y * 1000) / 1000, 0, 1) };
         }
         (s.polls[sl.id] ||= {})[pid] = val;
         break;
@@ -557,6 +653,208 @@ export class RoomCore {
     }
   }
 
+  // ---- escape rooms ----
+  rec(pid, roomId) {
+    const s = this.state;
+    const P = ((s.rp ||= {})[pid] ||= {});
+    return (P[roomId] ||= { pos: 0, fails: 0, hints: {}, hintN: 0, cracked: false });
+  }
+  roomOpen(sl) { const r = this.state.rooms && this.state.rooms[sl.id]; return !!(r && !r.done); }
+  hintsUsed(pid) { let n = 0; for (const r of Object.values((this.state.rp || {})[pid] || {})) n += r.hintN || 0; return n; }
+
+  stepDone(pid, st) {
+    const s = this.state;
+    switch (st.type) {
+      case 'respond': case 'cloud': return (s.responses[st.id] || []).some((r) => r.pairId === pid);
+      case 'draw': return !!(s.drawings[st.id] && s.drawings[st.id][pid]);
+      case 'lock': return true;
+      case 'tap': { const v = (s.polls[st.id] || {})[pid]; return st.targets ? !!(v && v.found.length) : v !== undefined; }
+      case 'sort': { const v = (s.polls[st.id] || {})[pid]; return !!(v && v.every((g) => g >= 0)); }
+      default: return (s.polls[st.id] || {})[pid] !== undefined;
+    }
+  }
+  scored(st) { return (st.type === 'quiz') || (st.type === 'sort' && !!st.answers) || (st.type === 'rank' && !!st.answer) || (st.type === 'tap' && !!st.targets) || st.type === 'lock'; }
+  rankChecks(st) {
+    const n = st.items.length;
+    return st.check === 'ends' ? [0, n - 1] : st.check === 'first' ? [0] : st.check === 'last' ? [n - 1] : st.items.map((_, k) => k);
+  }
+  stepPass(pid, st, guess) {
+    const v = (this.state.polls[st.id] || {})[pid];
+    switch (st.type) {
+      case 'quiz': return v === st.answer;
+      case 'sort': return !!v && v.filter((g, k) => g === st.answers[k]).length >= st.need;
+      case 'rank': return !!v && this.rankChecks(st).every((k) => v[k] === st.answer[k]);
+      case 'tap': return !!v && v.found.length >= st.need;
+      case 'lock': return String(guess || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === st.answer;
+      default: return true;
+    }
+  }
+  timeLeft(roomId) {
+    const t = this.state.timer;
+    if (!t || t.room !== roomId || t.done) return 0;
+    return Math.max(0, t.paused ? t.left || 0 : t.end - Date.now());
+  }
+
+  roomAct(pid, sl, m) {
+    const s = this.state;
+    const rec = this.rec(pid, sl.id);
+    if (m.a === 'rgo') { rec.pos = clamp(m.i | 0, 0, sl.steps.length - 1); return; }
+    if (!this.roomOpen(sl) || rec.cracked) return;
+    if (m.a === 'hint') {
+      const st = sl.steps[rec.pos];
+      if (!st || !this.scored(st) || rec.hints[st.id]) return;
+      if (this.hintsUsed(pid) >= HINTS_PER_PAIR) { rec.msg = { kind: 'nohint', id: rid(4) }; return; }
+      const h = this.makeHint(pid, st);
+      if (!h) { rec.msg = { kind: 'already', id: rid(4) }; return; }
+      rec.hints[st.id] = h; rec.hintN = (rec.hintN || 0) + 1;
+      rec.msg = null;
+      return;
+    }
+    if (m.a === 'unlock') {
+      const todo = sl.steps.filter((st) => !this.stepDone(pid, st));
+      if (todo.length) { rec.msg = { kind: 'todo', n: todo.length, first: sl.steps.indexOf(todo[0]), id: rid(4) }; return; }
+      const sc = sl.steps.filter((st) => this.scored(st));
+      const ok = sc.filter((st) => this.stepPass(pid, st, m.guess)).length;
+      const lockBad = sc.some((st) => st.type === 'lock' && !this.stepPass(pid, st, m.guess));
+      if (!lockBad && ok >= Math.min(sc.length, sl.need || sc.length)) {
+        const r = s.rooms[sl.id];
+        rec.cracked = true; rec.at = Date.now(); rec.time = rec.at - r.start;
+        rec.pts = Math.max(10, 100 + Math.floor(this.timeLeft(sl.id) / 5000) - 10 * (rec.fails || 0) - 15 * (rec.hintN || 0));
+        rec.msg = null;
+      } else {
+        rec.fails = (rec.fails || 0) + 1;
+        const lockOnly = sc.length === 1 && sc[0].type === 'lock';
+        rec.msg = { kind: lockOnly ? 'wrongcode' : 'fail', ok, of: sc.length, id: rid(4) };
+      }
+    }
+  }
+
+  makeHint(pid, st) {
+    const v = (this.state.polls[st.id] || {})[pid];
+    const L = (i) => String.fromCharCode(65 + i);
+    if (st.type === 'quiz') {
+      const wrong = st.options.map((_, i) => i).filter((i) => i !== st.answer);
+      const i = wrong.find((k) => k === v) ?? pick(wrong);
+      return { text: `It isn’t ${L(i)}. Cross that one out.`, remove: i };
+    }
+    if (st.type === 'sort') {
+      const k = st.items.findIndex((_, i) => !v || v[i] !== st.answers[i]);
+      if (k < 0) return null;
+      return { text: `“${st.items[k]}” belongs in “${st.groups[st.answers[k]]}”.` };
+    }
+    if (st.type === 'rank') {
+      const k = this.rankChecks(st).find((p) => !v || v[p] !== st.answer[p]);
+      if (k == null) return null;
+      return { text: `“${st.items[st.answer[k]]}” goes in position ${k + 1}.` };
+    }
+    if (st.type === 'tap') {
+      const found = v ? v.found : [];
+      const k = st.targets.findIndex((_, i) => !found.includes(i));
+      if (k < 0) return null;
+      const pv = ((this.state.polls[st.id] ||= {})[pid] ||= { found: [], miss: 0, streak: 0, cool: 0 });
+      pv.found.push(k);
+      return { text: `Found one for you: ${st.targets[k].label}.` };
+    }
+    if (st.type === 'lock') return { text: st.lockHint || `It starts with ${st.answer[0]}.` };
+    return null;
+  }
+
+  answerText(st) {
+    const L = (i) => String.fromCharCode(65 + i);
+    if (!this.scored(st)) return null;
+    switch (st.type) {
+      case 'quiz': return [`${L(st.answer)}. ${st.options[st.answer]}`];
+      case 'sort': return st.groups.map((g, gi) => `${g}: ${st.items.filter((_, k) => st.answers[k] === gi).join(' · ') || '(none)'}`);
+      case 'rank': return st.answer.map((i, k) => `${k + 1}. ${st.items[i]}${this.rankChecks(st).includes(k) && st.check !== 'all' ? ' ✔' : ''}`);
+      case 'tap': return st.targets.map((t) => t.label);
+      case 'lock': return [st.answer];
+      default: return null;
+    }
+  }
+
+  roomRows(sl) {
+    const s = this.state;
+    return Object.values(s.pairs).map((p) => {
+      const rec = ((s.rp || {})[p.id] || {})[sl.id];
+      return { id: p.id, rec };
+    });
+  }
+  boards() {
+    const s = this.state;
+    const tot = {};
+    const roomIds = s.slides.filter((x) => x.type === 'room').map((x) => x.id);
+    for (const [pid, P] of Object.entries(s.rp || {})) {
+      if (!s.pairs[pid]) continue;
+      tot[pid] = roomIds.reduce((a, id) => a + ((P[id] && P[id].cracked && P[id].pts) || 0), 0);
+    }
+    const total = Object.entries(tot).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([pid, pts]) => ({ pid, pts }));
+    const rooms = {};
+    for (const id of roomIds) {
+      rooms[id] = Object.entries(s.rp || {}).filter(([pid, P]) => s.pairs[pid] && P[id] && P[id].cracked).map(([pid, P]) => ({ pid, time: P[id].time, pts: P[id].pts })).sort((a, b) => a.time - b.time);
+    }
+    return { total, rooms, tot };
+  }
+  lastRoomId() {
+    const s = this.state;
+    for (let i = s.slide; i >= 0; i--) if (s.slides[i].type === 'room') return s.slides[i].id;
+    return null;
+  }
+
+  pupilRoom(pid, sl, v) {
+    const s = this.state;
+    const rec = this.rec(pid, sl.id);
+    const r = (s.rooms || {})[sl.id];
+    const group = s.slides.filter((x) => x.type === 'room' && x.group === sl.group && x.letter);
+    const letters = group.map((x) => {
+      const rr = ((s.rp || {})[pid] || {})[x.id];
+      const R = (s.rooms || {})[x.id];
+      return { id: x.id, got: !!(rr && rr.cracked) || !!(R && R.done) ? x.letter : null, cracked: !!(rr && rr.cracked) };
+    });
+    const strip = (st) => {
+      const o = { ...st };
+      delete o.answer; delete o.answers; delete o.targets; delete o.explain; delete o.lockHint;
+      if (st.targets) o.find = st.targets.length;
+      return o;
+    };
+    v.room = {
+      id: sl.id, title: sl.title, group: sl.group, letter: rec.cracked || (r && r.done) ? sl.letter : null,
+      started: !!r, done: !!(r && r.done), cracked: rec.cracked, time: rec.time || null, pts: rec.pts || 0,
+      fails: rec.fails || 0, pos: rec.pos, msg: rec.msg || null, letters,
+      hintsLeft: Math.max(0, HINTS_PER_PAIR - this.hintsUsed(pid)),
+      steps: sl.steps.map((st) => ({ id: st.id, type: st.type, title: st.title, done: this.stepDone(pid, st), scored: this.scored(st), hint: rec.hints[st.id] || null })),
+      arcade: s.arcade !== false && !(r && r.done),
+    };
+    if (s.review && s.review.room === sl.id) {
+      const st = sl.steps[s.review.i];
+      const sc = this.scored(st);
+      v.cur = { id: 'rev_' + st.id, type: 'review', title: st.title, n: s.review.i + 1, of: sl.steps.length, answer: this.answerText(st), explain: st.explain || '', mineOk: sc && st.type !== 'lock' ? this.stepPass(pid, st) : null, scored: sc };
+    } else if (!r) v.cur = { id: 'rw_' + sl.id, type: 'roomwait', title: sl.title, sub: sl.sub || '' };
+    else if (rec.cracked) v.cur = { id: 'rc_' + sl.id, type: 'roomwin', title: sl.title };
+    else if (r.done) v.cur = { id: 'ro_' + sl.id, type: 'roomover', title: sl.title };
+    else {
+      const st = sl.steps[clamp(rec.pos, 0, sl.steps.length - 1)];
+      v.cur = strip(st);
+      v.mine = this.pairWork(pid, st);
+      if (st.targets && v.mine.vote) { const fv = v.mine.vote; v.mine.vote = { found: fv.found.map((k) => ({ x: st.targets[k].x, y: st.targets[k].y, label: st.targets[k].label })), miss: fv.miss, cool: fv.cool || 0 }; }
+    }
+  }
+  boardFor(pid) {
+    const s = this.state;
+    if (!s.board) return null;
+    const B = this.boards();
+    const nm = (x) => ({ name: (s.pairs[x.pid] || {}).name, av: (s.pairs[x.pid] || {}).av, mine: x.pid === pid });
+    if (s.board === 'room') {
+      const id = this.lastRoomId();
+      const rows = (B.rooms[id] || []);
+      const k = rows.findIndex((x) => x.pid === pid);
+      const sl = s.slides.find((x) => x.id === id);
+      return { kind: 'room', title: sl ? sl.title : 'Room', rows: rows.slice(0, 3).map((x) => ({ ...nm(x), time: x.time, pts: x.pts })), you: pid ? { pos: k >= 0 ? k + 1 : null, of: rows.length, time: k >= 0 ? rows[k].time : null } : null, cracked: rows.length };
+    }
+    const rows = B.total;
+    const k = rows.findIndex((x) => x.pid === pid);
+    return { kind: 'total', rows: rows.slice(0, 5).map((x) => ({ ...nm(x), pts: x.pts })), you: pid ? { pos: k >= 0 ? k + 1 : null, pts: B.tot[pid] || 0, of: Object.keys(s.pairs).length, gap: k > 4 ? rows[4].pts - rows[k].pts : null } : null };
+  }
+
   // ---- views ----
   quizScore(pid) {
     const s = this.state;
@@ -568,7 +866,27 @@ export class RoomCore {
   teacherView() {
     const s = this.state;
     const { teacherKey, ...rest } = s;
-    return { ...rest, online: [...this.online()] };
+    const out = { ...rest, online: [...this.online()] };
+    if (s.slides.some((x) => x.type === 'room')) {
+      const B = this.boards();
+      out.boards = { total: B.total, rooms: B.rooms };
+      out.boardView = this.boardFor(null);
+      const sl = this.currentSlide();
+      if (sl.type === 'room') {
+        out.roomProg = {};
+        for (const pid of Object.keys(s.pairs)) {
+          const rec = ((s.rp || {})[pid] || {})[sl.id] || { pos: 0, fails: 0, hintN: 0 };
+          out.roomProg[pid] = { pos: rec.pos || 0, done: sl.steps.map((st) => this.stepDone(pid, st)), fails: rec.fails || 0, hints: rec.hintN || 0, cracked: !!rec.cracked, time: rec.time || null, pts: rec.pts || 0 };
+        }
+        out.answers = sl.steps.map((st) => this.answerText(st));
+        out.passRates = sl.steps.map((st) => {
+          if (!this.scored(st) || st.type === 'lock') return null;
+          const ids = Object.keys(s.pairs).filter((pid) => this.stepDone(pid, st));
+          return { ok: ids.filter((pid) => this.stepPass(pid, st)).length, n: ids.length };
+        });
+      }
+    }
+    return out;
   }
 
   pairWork(pid, sl) {
@@ -604,11 +922,16 @@ export class RoomCore {
       score: this.quizScore(pid), hasQuiz: s.slides.some((x) => x.type === 'quiz'),
       pairCount: Object.keys(s.pairs).length,
     };
-    if (s.share && s.spotlight && s.pairs[s.spotlight]) {
+    if (sl.type === 'room') {
+      this.pupilRoom(pid, sl, v);
+      v.preload = sl.steps.filter((y) => y.src || y.ref).map((y) => ({ id: y.id, type: y.type, src: y.src || y.ref }));
+    }
+    if (s.slides.some((x) => x.type === 'room')) { v.hasRooms = true; v.points = this.boards().tot[pid] || 0; v.board = this.boardFor(pid); }
+    if (sl.type !== 'room' && s.share && s.spotlight && s.pairs[s.spotlight]) {
       v.spot = this.pairWork(s.spotlight, sl);
       if (anon) v.spot.pair = { ...v.spot.pair, name: 'A pair in our class' };
     }
-    if (s.reveal || revealedQuiz) {
+    if (sl.type !== 'room' && (s.reveal || revealedQuiz)) {
       const names = (r) => (anon ? {} : { name: s.pairs[r.pairId]?.name, av: s.pairs[r.pairId]?.av });
       v.wall = (s.responses[sl.id] || []).filter((r) => !r.hidden).map((r) => ({ id: r.id, text: r.text, side: r.side, mine: r.pairId === pid, likes: (r.likes || []).length, liked: (r.likes || []).includes(pid), ...names(r) }));
       const vals = Object.entries(s.polls[sl.id] || {}).map(([k, x]) => (sl.type === 'tap' ? { ...x, mine: k === pid } : x));
