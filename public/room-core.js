@@ -84,15 +84,15 @@ export function normaliseLesson(raw, base = '') {
     sl.id = id;
     if (sl.src) sl.src = fix(sl.src);
     sl.title = clean(sl.title, 200) || ' ';
-    if (sl.type === 'poll' || sl.type === 'quiz') sl.options = (sl.options || ['Yes', 'No']).map((o) => clean(o, 60)).slice(0, 12);
-    if (sl.type === 'rank') sl.items = (sl.items || []).map((o) => clean(o, 50)).slice(0, 12);
-    if (sl.type === 'sort') sl.items = (sl.items || []).map((o) => clean(o, 50)).slice(0, 20);
+    if (sl.type === 'poll' || sl.type === 'quiz') sl.options = (sl.options || ['Yes', 'No']).map((o) => clean(o, 180)).slice(0, 12);
+    if (sl.type === 'rank') sl.items = (sl.items || []).map((o) => clean(o, 140)).slice(0, 12);
+    if (sl.type === 'sort') sl.items = (sl.items || []).map((o) => clean(o, 140)).slice(0, 20);
     if (sl.type === 'cases') {
       sl.cases = (sl.cases || []).slice(0, 8).map((c, k) => ({ id: clean(c.id, 12) || 'c' + (k + 1), name: clean(c.name, 40) || 'Case ' + (k + 1), e: clean(c.e || '📁', 8), text: clean(c.text, 400) }));
       sl.prompts = (sl.prompts || ['What happened?', 'How was respect lacking?', 'How do the people involved feel?', 'How could it be handled differently?']).map((x) => clean(x, 100)).slice(0, 6);
       sl.scaleLabels = (sl.scaleLabels || ['Minor slip-up', 'Not great', 'Unkind', 'Harmful', 'Serious breach']).map((x) => clean(x, 30)).slice(0, 5);
     }
-    if (sl.type === 'sort') sl.groups = (sl.groups || ['Yes', 'No']).map((o) => clean(o, 40)).slice(0, 4);
+    if (sl.type === 'sort') sl.groups = (sl.groups || ['Yes', 'No']).map((o) => clean(o, 60)).slice(0, 4);
     if (sl.type === 'scale') { sl.min = Number.isFinite(sl.min) ? sl.min : 1; sl.max = Number.isFinite(sl.max) ? sl.max : 10; if (sl.max <= sl.min) sl.max = sl.min + 1; }
     if (sl.type === 'quiz') sl.answer = clamp(sl.answer | 0, 0, sl.options.length - 1);
     if (sl.type === 'cloud') sl.max = clamp(sl.max | 0 || 3, 1, 6);
@@ -107,7 +107,7 @@ export function normaliseLesson(raw, base = '') {
       else { delete sl.answer; delete sl.check; }
     }
     if (sl.type === 'tap' && Array.isArray(sl.targets) && sl.targets.length) {
-      sl.targets = sl.targets.slice(0, 12).map((t, k) => ({ x: clamp(+t.x || 0, 0, 1), y: clamp(+t.y || 0, 0, 1), r: clamp(+t.r || 0.06, 0.01, 0.4), ...(+t.w > 0 && +t.h > 0 ? { w: clamp(+t.w, 0.01, 1), h: clamp(+t.h, 0.01, 1) } : {}), label: clean(t.label, 50) || 'Clue ' + (k + 1) }));
+      sl.targets = sl.targets.slice(0, 12).map((t, k) => ({ x: clamp(+t.x || 0, 0, 1), y: clamp(+t.y || 0, 0, 1), r: clamp(+t.r || 0.06, 0.01, 0.4), ...(+t.w > 0 && +t.h > 0 ? { w: clamp(+t.w, 0.01, 1), h: clamp(+t.h, 0.01, 1) } : {}), label: clean(t.label, 90) || 'Clue ' + (k + 1) }));
       sl.need = clamp(sl.need | 0 || sl.targets.length, 1, sl.targets.length);
       sl.ar = +sl.ar > 0 ? +sl.ar : 16 / 9;
     } else if (sl.type === 'tap') delete sl.targets;
@@ -867,6 +867,7 @@ export class RoomCore {
     const s = this.state;
     const { teacherKey, ...rest } = s;
     const out = { ...rest, online: [...this.online()] };
+    if (s.spotlight && s.pairs[s.spotlight]) { out.spotPid = s.spotlight; out.spotView = this.pupilView(s.spotlight); }
     if (s.slides.some((x) => x.type === 'room')) {
       const B = this.boards();
       out.boards = { total: B.total, rooms: B.rooms };

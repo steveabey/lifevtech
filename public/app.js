@@ -19,7 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
-const APP_VERSION = 'Version 7 · 13 Dec 2026';
+const APP_VERSION = 'Version 7.1 · 13 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -368,7 +368,7 @@ function showJoin(prefill = '', err = '') {
   if (!IS_TOUCH) (prefill ? $('#jname') : ci).focus();
 }
 
-function startPupil(me) {
+function startPupil(me, stub) {
   P.me = me; P.code = me.code; P.mountKey = null; P.view = null; P.lastFlash = null;
   document.body.className = 'pupil-mode';
   app.innerHTML = `
@@ -376,10 +376,10 @@ function startPupil(me) {
     <header class="p-top">
       <div class="me">${avHTML(me.av)}<b>${esc(me.name)}</b></div>
       <div class="p-prog" id="pprog"></div>
+      <div class="tmr p" id="ptimer" hidden></div>
       <div class="p-help" id="phelp"><button class="lt green" data-v="green" title="I’m fine">●</button><button class="lt amber" data-v="amber" title="I’m not sure">●</button><button class="lt red" data-v="red" title="I’m stuck">●</button><button class="hand" id="phand" title="Ask for help">✋</button></div>
       <div class="p-status"><span class="dot" id="pdot"></span><span class="rm">Room <b>${esc(me.code)}</b></span><span class="score" id="pscore" hidden></span></div>
     </header>
-    <div class="tmr p" id="ptimer" hidden></div>
     <div id="proom"></div>
     <main class="p-main" id="pmain"><div class="waiting"><div class="spinner"></div><p>Joining…</p></div></main>
     <div id="pnav"></div>
@@ -389,7 +389,7 @@ function startPupil(me) {
     status: (st) => { const d = $('#pdot'); if (d) d.className = 'dot ' + st; },
     msg: (m) => onPupilMsg(m),
   };
-  P.link = MODE === 'live' ? liveLink(me.code, on) : localPupilLink(me.code, on);
+  P.link = stub || (MODE === 'live' ? liveLink(me.code, on) : localPupilLink(me.code, on));
   $$('#phelp .lt').forEach((b) => (b.onclick = () => { const cur = P.view && P.view.me && P.view.me.light; P.link.send({ t: 'act', a: 'light', v: cur === b.dataset.v ? null : b.dataset.v }); }));
   $('#phand').onclick = () => { const on = !(P.view && P.view.me && P.view.me.help); P.link.send({ t: 'act', a: 'help', on }); if (on) toast('Your teacher can see your hand is up ✋', 'good'); };
   P.link.hello({ t: 'hello', role: 'pupil', pairId: me.pairId, name: me.name, av: me.av });
@@ -779,6 +779,7 @@ function startTeacher({ code, key, saved, lesson }) {
       <button class="tbtn" id="reveal" title="Let pupils see everyone’s answers on their laptops">👁<span class="lb"> Answers on laptops</span></button>
       <div class="splitbtn"><button class="tbtn freeze" id="freeze" title="Freeze laptops (F)">❄️<span class="lb"> Freeze</span></button><button class="tbtn freeze caret" id="freezemenu" title="Freeze with a message">▾</button></div>
       <div class="splitbtn"><button class="tbtn flash" id="flash" title="Flash a message and freeze (L)">📣<span class="lb"> Time to listen</span></button><button class="tbtn flash caret" id="flashmenu" title="More messages">▾</button></div>
+      <button class="tmr t" id="ttimer" hidden title="Timer controls"></button>
       <button class="tbtn timerbtn" id="timerbtn" title="Timer">⏱<span class="lb"> Timer</span></button>
       <button class="tbtn icon" id="more" title="More">⋯</button>
     </header>
@@ -788,7 +789,6 @@ function startTeacher({ code, key, saved, lesson }) {
     <footer class="t-roster" id="roster"></footer>
     <div class="frozen-badge" id="fbadge" hidden></div>
     <div class="peek" id="peek" hidden></div>
-    <button class="tmr t" id="ttimer" hidden title="Timer controls"></button>
     <button class="tsuggest" id="tsuggest" hidden></button>
   </div>`;
   const on = { status: (st) => { const d = $('#tdot'); if (d) d.className = 'dot ' + st; }, msg: onTeacherMsg };
@@ -1082,10 +1082,10 @@ function renderTeacher() {
     <div class="r-chips">${hands ? pairs.filter((p) => p.help).map((p) => rosterChip(p, s, sl, online, showDone)).join('') : `<span class="r-quiet">${pairs.length ? 'Pairs who put their hand up ✋ appear here.' : 'Pairs appear in the list as they join.'}</span>`}</div>
     <span class="spacer"></span>
     <button class="tbtn allpairs" id="allPairs" ${pairs.length ? '' : 'disabled'}>👥 All pairs</button>`);
-  $$('#roster .rchip').forEach((b) => (b.onclick = () => openSpotlight(b.dataset.pid)));
+  $$('#roster .rchip').forEach((b) => (b.onpointerdown = (e) => { if (e.button === 0) openSpotlight(b.dataset.pid); }));
   const ap = $('#allPairs');
   if (ap) ap.onclick = () => popMenu(ap, `<div class="tm-head">All pairs · click one to show their screen</div><div class="r-chips pairs-pop">${pairs.map((p) => rosterChip(p, T.s, sl, new Set(T.s.online), showDone)).join('')}</div>`, (menu) => {
-    $$('.rchip', menu).forEach((b) => (b.onclick = () => { closeMenu(); openSpotlight(b.dataset.pid); }));
+    $$('.rchip', menu).forEach((b) => (b.onpointerdown = (e) => { if (e.button !== 0) return; closeMenu(); openSpotlight(b.dataset.pid); }));
   });
 
   // stage
@@ -1309,33 +1309,81 @@ function renderSpotlight() {
   const pairs = Object.values(s.pairs).sort((a, b) => a.joined - b.joined);
   const idx = pairs.findIndex((x) => x.id === pid);
   const online = s.online.includes(pid);
-  const key = JSON.stringify([pid, p, pairWork(s, pid, sl), sl.id, s.share, s.spotlight, online, T.kickArm, s.hideNames, T.blobTick, s.quizReveal && s.quizReveal[sl.id]]);
-  if (modalEl && modalEl._spot === key) return;
-  const html = `
-    <div class="spot-top">
-      <button class="nbtn" id="sprev" ${idx <= 0 ? 'disabled' : ''}>◀</button>
-      <div class="spot-who">${avHTML(p.av, 'lg')}<div><h2>${s.hideNames ? 'A pair' : esc(p.name)}</h2><small><span class="dot ${online ? 'online' : 'offline'}"></span>${online ? 'Online' : 'Offline'} · ${esc(sl.title)}</small></div></div>
-      <button class="nbtn" id="snext" ${idx >= pairs.length - 1 ? 'disabled' : ''}>▶</button>
-      <div class="spacer"></div>
-      <button class="tbtn ${s.share ? 'on' : ''}" id="sshare">${s.share ? '📡 Showing on all laptops' : '📡 Show on all laptops'}</button>
-      <button class="tbtn icon" data-close title="Close">✕</button>
-    </div>
-    <div class="spot-body big">${renderWork(pairWork(s, pid, sl), sl)}</div>
-    <div class="spot-foot">${p.help ? '<button class="tbtn helpclr" id="shelp">✋ Asked for help · mark as helped</button>' : ''}${p.light ? `<span class="spot-light lt-${p.light}">${{ green: 'Feeling fine', amber: 'Not sure', red: 'Stuck' }[p.light]}</span>` : ''}<span class="spacer"></span><button class="linkbtn danger" id="skick">${T.kickArm === pid ? 'Click again to remove this pair' : 'Remove this pair from the room'}</button></div>`;
+  const tab = T.spotTab || 'screen';
   if (!modalEl || !modalEl._isSpot) {
-    modal(html, 'spotmodal');
+    modal(`<div class="spot-top"></div>
+      <div class="spot-tabs"><button data-tab="screen">📺 Their screen, live</button><button data-tab="work">📝 Their answer, big</button></div>
+      <div class="spot-screen"><div class="mir-wrap"><iframe class="mirror" src="${esc(location.pathname)}?mirror=1" title="Pupil screen" tabindex="-1"></iframe><div class="mir-load">Connecting to their screen…</div></div></div>
+      <div class="spot-body big"></div>
+      <div class="spot-foot"></div>`, 'spotmodal');
     modalEl._isSpot = true;
     modalEl.addEventListener('click', (e) => { const me = e.currentTarget; if (e.target === me || e.target.closest('[data-close]')) { T.spotOpen = null; T.kickArm = null; act('spotlight', { pairId: null }); } }, true);
-  } else $('.modal', modalEl).innerHTML = html;
-  modalEl._spot = key;
+    $$('.spot-tabs button', modalEl).forEach((b) => (b.onclick = () => { T.spotTab = b.dataset.tab; renderSpotlight(); }));
+    const scr = $('.spot-screen', modalEl);
+    const fit = () => { const w = scr.clientWidth; if (!w) return; const k = Math.min(w / 1280, (innerHeight - 250) / 800); scr.style.setProperty('--k', k.toFixed(4)); };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(scr); fit();
+  }
+  $$('.spot-tabs button', modalEl).forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  $('.spot-screen', modalEl).hidden = tab !== 'screen';
+  $('.spot-body', modalEl).hidden = tab !== 'work';
+  region($('.spot-top', modalEl), JSON.stringify([pid, p, online, s.share, s.hideNames, sl.title, idx, pairs.length]), `
+      <button class="nbtn" id="sprev" ${idx <= 0 ? 'disabled' : ''} title="Previous pair">◀</button>
+      <div class="spot-who">${avHTML(p.av, 'lg')}<div><h2>${s.hideNames ? 'A pair' : esc(p.name)}</h2><small><span class="dot ${online ? 'online' : 'offline'}"></span>${online ? 'Online' : 'Offline'} · ${esc(sl.title)}</small></div></div>
+      <button class="nbtn" id="snext" ${idx >= pairs.length - 1 ? 'disabled' : ''} title="Next pair">▶</button>
+      <div class="spacer"></div>
+      <button class="tbtn ${s.share ? 'on' : ''}" id="sshare">${s.share ? '📡 Showing on all laptops' : '📡 Show on all laptops'}</button>
+      <button class="tbtn icon" data-close title="Close">✕</button>`);
+  if (tab === 'work') region($('.spot-body', modalEl), JSON.stringify([pid, pairWork(s, pid, sl), sl.id, T.blobTick, s.quizReveal && s.quizReveal[sl.id]]), renderWork(pairWork(s, pid, sl), sl));
+  region($('.spot-foot', modalEl), JSON.stringify([pid, p.help, p.light, T.kickArm]), `${p.help ? '<button class="tbtn helpclr" id="shelp">✋ Asked for help · mark as helped</button>' : ''}${p.light ? `<span class="spot-light lt-${p.light}">${{ green: 'Feeling fine', amber: 'Not sure', red: 'Stuck' }[p.light]}</span>` : ''}<span class="spacer"></span><button class="linkbtn danger" id="skick">${T.kickArm === pid ? 'Click again to remove this pair' : 'Remove this pair from the room'}</button>`);
   $('#sprev').onclick = () => { T.kickArm = null; openSpotlight(pairs[idx - 1].id); };
   $('#snext').onclick = () => { T.kickArm = null; openSpotlight(pairs[idx + 1].id); };
   $('#sshare').onclick = () => act('share', { on: !s.share });
   const sh = $('#shelp'); if (sh) sh.onclick = () => act('clearHelp', { pairId: pid });
   $('#skick').onclick = () => {
     if (T.kickArm === pid) { T.kickArm = null; act('kick', { pairId: pid }); T.spotOpen = null; closeModal(); return; }
-    T.kickArm = pid; modalEl._spot = null; renderSpotlight();
+    T.kickArm = pid; renderSpotlight();
   };
+  postMirror();
+}
+
+/* live copy of a pupil's screen inside the spotlight */
+function postMirror() {
+  const s = T.s, pid = T.spotOpen;
+  if (!modalEl || !modalEl._isSpot || !s) return;
+  const f = $('iframe.mirror', modalEl);
+  const ok = s.spotPid === pid && s.spotView;
+  const ld = $('.mir-load', modalEl); if (ld) ld.hidden = !!(ok && f && f._ready);
+  if (!ok || !f || !f._ready || !f.contentWindow) return;
+  const vj = JSON.stringify(s.spotView);
+  const blobs = {};
+  for (const [k, v] of BLOBS) if (vj.includes(k)) blobs[k] = v;
+  const p = s.pairs[pid];
+  f.contentWindow.postMessage({ lvtMirror: true, view: s.spotView, clock: CLOCK, blobs, code: T.code, pair: { name: s.hideNames ? 'A pair' : p.name, av: p.av } }, '*');
+}
+addEventListener('message', (e) => {
+  if (!e.data || !e.data.lvtMirrorReady || !modalEl) return;
+  const f = $('iframe.mirror', modalEl);
+  if (f && e.source === f.contentWindow) { f._ready = true; postMirror(); }
+});
+function startMirror() {
+  document.documentElement.classList.add('mirror');
+  app.innerHTML = '<div class="waiting"><div class="spinner"></div></div>';
+  let started = false;
+  addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || !d.lvtMirror || e.source !== parent) return;
+    CLOCK = d.clock || 0;
+    if (d.blobs) for (const [k, v] of Object.entries(d.blobs)) BLOBS.set(k, v);
+    if (d.view.decks) DK = d.view.decks;
+    if (!started) { started = true; startPupil({ code: d.code, name: d.pair.name, av: d.pair.av, pairId: 'mirror' }, { send() {}, hello() {}, close() {} }); }
+    if (P.me && (P.me.name !== d.pair.name || P.me.av !== d.pair.av)) {
+      P.me.name = d.pair.name; P.me.av = d.pair.av; P.mountKey = null; ROOM.msgSeen = null;
+      const nm = $('.p-top .me'); if (nm) nm.innerHTML = `${avHTML(d.pair.av)}<b>${esc(d.pair.name)}</b>`;
+    }
+    P.view = d.view;
+    renderPupil();
+  });
+  parent.postMessage({ lvtMirrorReady: true }, '*');
 }
 
 /* ============================== timer ============================== */
@@ -1926,7 +1974,7 @@ Object.assign(TEACHER_MOUNT, {
         const src = BLOBS.get(d.id);
         return `<div class="gcardd ${d.hidden ? 'hidden-card' : ''}" data-pid="${pid}">${src ? `<img src="${src}" alt="">` : '<div class="spinner"></div>'}<footer>${s.hideNames ? '' : `${p.av} ${esc(p.name)}`}</footer><button class="hidebtn" data-hide="${pid}" title="Hide or show">🙈</button></div>`;
       }).join('') : `<div class="wall-empty">Drawings appear here when pairs press Send…</div>`);
-      $$('.gallery .gcardd', st).forEach((c) => (c.onclick = (e) => { if (e.target.dataset.hide) return act('hideDrawing', { slideId: sl.id, pairId: e.target.dataset.hide }); openSpotlight(c.dataset.pid); }));
+      $$('.gallery .gcardd', st).forEach((c) => (c.onpointerdown = (e) => { if (e.target.dataset.hide) return act('hideDrawing', { slideId: sl.id, pairId: e.target.dataset.hide }); openSpotlight(c.dataset.pid); }));
     };
   },
 });
@@ -2357,7 +2405,7 @@ TEACHER_MOUNT.room = (st, sl) => {
         <div class="trc-meta">${g.hints ? `<span>❄️ ${g.hints}</span>` : ''}${g.fails ? `<span class="bad">🔒✗ ${g.fails}</span>` : ''}</div>
       </button>`;
     }).join('')}</div>` : `<div class="wall-empty">No pairs have joined yet.</div>`);
-    $$('.trc', body).forEach((b) => (b.onclick = () => openSpotlight(b.dataset.pid)));
+    $$('.trc', body).forEach((b) => (b.onpointerdown = (e) => { if (e.button === 0) openSpotlight(b.dataset.pid); }));
   };
 };
 
@@ -2661,6 +2709,7 @@ async function detectMode() {
   MODE = await detectMode();
   document.documentElement.dataset.mode = MODE;
   const q = new URLSearchParams(location.search);
+  if (q.get('mirror')) return startMirror();
   const hj = (location.hash.match(/^#join-([a-z]{4})$/i) || [])[1] || '';
   const join = (q.get('join') || hj).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   const savedP = ss.get('lvt-pupil');
