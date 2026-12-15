@@ -19,7 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
-const APP_VERSION = 'Version 8.3 · 15 Dec 2026';
+const APP_VERSION = 'Version 8.4 · 15 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -2215,7 +2215,9 @@ function renderRoomChrome(v) {
   document.body.classList.toggle('steplocked', !!locked);
   const pm = $('#pmain');
   let lb = $('.step-ok', pm);
-  if (locked && !lb) { pm.insertAdjacentHTML('afterbegin', '<div class="step-ok">✅ Correct! This one is locked in.</div>'); }
+  const okText = cur.scored ? '✅ Correct! This one is locked in.' : '✓ Answer sent. This one is locked in.';
+  if (locked && !lb) pm.insertAdjacentHTML('afterbegin', `<div class="step-ok">${okText}</div>`);
+  else if (locked && lb) lb.textContent = okText;
   else if (!locked && lb) lb.remove();
   // navigation
   const isLock = v.cur.type === 'lock';
@@ -2225,7 +2227,7 @@ function renderRoomChrome(v) {
     <div class="pn">
       ${r.steps.length > 1 ? `<button class="ghost" id="rback" ${r.pos === 0 ? 'disabled' : ''}>◀ Back</button>` : ''}
       <div class="pn-msg">${isLock && !r.msg ? '<span class="muted">Tap the tiles or type the code, then press Try the code.</span>' : roomMsgHTML(r, cur)}</div>
-      ${isLock || !label ? '' : `<button class="primary ${last && !cur.done ? 'unlock' : ''} ${cur.scored && !cur.done ? 'check' : ''}" id="rnext">${label}</button>`}
+      ${isLock || !label ? '' : `<button class="primary ${last && !cur.done ? 'unlock' : ''} ${cur.scored && !cur.done ? 'check' : ''}" id="rnext" ${!cur.done && !cur.answered ? 'disabled title="Answer the question first"' : ''}>${label}</button>`}
     </div>` : '');
   const rb = $('#rback', nav); if (rb) rb.onclick = () => P.link.send({ t: 'act', a: 'rgo', i: r.pos - 1 });
   const rn = $('#rnext', nav); if (rn) rn.onclick = () => P.link.send({ t: 'act', a: cur.done ? 'rgo' : 'next', i: r.pos + 1 });
@@ -2241,7 +2243,7 @@ function arcadeGuard(v) { if (ARC.open && !v.room && !(v.cur.type === 'arcade' &
 function roomMsgHTML(r, cur) {
   const m = r.msg;
   const left = r.steps.filter((x) => !x.done).length;
-  const plain = cur && cur.done ? '<span class="ok">✓ Already correct</span>' : `<span class="muted">Question ${r.pos + 1} of ${r.steps.length}${left > 1 ? ` · ${left} to go` : ' · last one!'}</span>`;
+  const plain = cur && cur.done ? `<span class="ok">${cur.scored ? '✓ Already correct' : '✓ Answer sent'}</span>` : cur && !cur.answered ? `<span class="muted">Question ${r.pos + 1} of ${r.steps.length} · answer it${cur.type === 'scale' || cur.type === 'respond' || cur.type === 'cloud' ? ' and press Send' : ''} to carry on</span>` : `<span class="muted">Question ${r.pos + 1} of ${r.steps.length}${left > 1 ? ` · ${left} to go` : ' · last one!'}</span>`;
   if (!m) return plain;
   if (m.kind === 'correct') return `<span class="flashok">✅ Question ${r.pos} was correct! Now question ${r.pos + 1}.</span>${plain}`;
   if (m.kind === 'todo1') return '<span class="warn">Answer this question first.</span>';
