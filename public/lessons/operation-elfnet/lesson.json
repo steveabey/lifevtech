@@ -310,16 +310,16 @@
     {
      "id": "q1",
      "type": "quiz",
-     "title": "Which message is the BIGGEST warning sign?",
-     "hint": "Two answers look right. Which one makes all the others possible?",
+     "title": "SnowPal says: “Don’t tell your mum, she’ll just stop you playing.” Why is this a warning sign?",
+     "hint": "Think about why someone would want Jingle to keep a secret.",
      "options": [
-      "Asking for the login",
-      "Giving free gems",
-      "Asking for the address",
-      "“Don’t tell your mum”"
+      "Because mums don’t understand online games",
+      "Because SnowPal might get told off by Jingle’s mum",
+      "A safe friend never asks you to keep secrets from the grown-ups who look after you",
+      "It isn’t a warning sign, SnowPal is just being friendly"
      ],
-     "answer": 3,
-     "explain": "Secrecy is what lets everything else happen. A safe friend never asks you to keep secrets from the adults who look after you."
+     "answer": 2,
+     "explain": "Secrecy is what lets everything else happen. If someone online asks you to keep a secret from your grown-ups, tell one straight away."
     },
     {
      "id": "q2",

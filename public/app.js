@@ -19,7 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
-const APP_VERSION = 'Version 8.2 · 15 Dec 2026';
+const APP_VERSION = 'Version 8.3 · 15 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -1769,7 +1769,7 @@ Object.assign(PUPIL_MOUNT, {
       });
       const msg = $('.quiz-msg', main);
       const html = !rev
-        ? `<p class="empty-note center">${mine == null ? 'Choose your answer.' : v.room ? '✓ Saved. You can change it until you unlock the room.' : 'Answer locked in. You can change it until your teacher shows the answer.'}</p>`
+        ? `<p class="empty-note center">${mine == null ? 'Choose your answer.' : v.room ? '👍 Now press ✓ Check my answer.' : 'Answer locked in. You can change it until your teacher shows the answer.'}</p>`
         : `<div class="qres ${mine === ans ? 'good' : 'bad'}"><b>${mine === ans ? '🎉 Correct!' : mine == null ? 'The answer is ' + String.fromCharCode(65 + ans) : '❌ Not this time'}</b>${v.cur.explain ? `<p>${esc(v.cur.explain)}</p>` : ''}</div>`;
       region(msg, html, html);
     };
