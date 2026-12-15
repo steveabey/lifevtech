@@ -19,7 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
-const APP_VERSION = 'Version 8 · 15 Dec 2026';
+const APP_VERSION = 'Version 8.1 · 15 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -2240,8 +2240,10 @@ function arcadeGuard(v) { if (ARC.open && !v.room && !(v.cur.type === 'arcade' &
 
 function roomMsgHTML(r, cur) {
   const m = r.msg;
-  if (!m) { const left = r.steps.filter((x) => !x.done).length; return cur && cur.done ? '<span class="ok">✓ Already correct</span>' : `<span class="muted">Question ${r.pos + 1} of ${r.steps.length}${left > 1 ? ` · ${left} to go` : ' · last one!'}</span>`; }
-  if (m.kind === 'correct') return '<span class="ok">✅ Correct! On to the next one.</span>';
+  const left = r.steps.filter((x) => !x.done).length;
+  const plain = cur && cur.done ? '<span class="ok">✓ Already correct</span>' : `<span class="muted">Question ${r.pos + 1} of ${r.steps.length}${left > 1 ? ` · ${left} to go` : ' · last one!'}</span>`;
+  if (!m) return plain;
+  if (m.kind === 'correct') return `<span class="flashok">✅ Question ${r.pos} was correct! Now question ${r.pos + 1}.</span>${plain}`;
   if (m.kind === 'todo1') return '<span class="warn">Answer this question first.</span>';
   if (m.kind === 'needmore') return `<span class="warn">🔍 Keep looking: find ${m.n} more clue${m.n === 1 ? '' : 's'}.</span>`;
   if (m.kind === 'wrongq') return '<span class="bad">❌ Not quite! Have another think. <small>(−10 points)</small></span>';
