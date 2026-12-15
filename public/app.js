@@ -19,7 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
-const APP_VERSION = 'Version 8.1 · 15 Dec 2026';
+const APP_VERSION = 'Version 8.2 · 15 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -2393,7 +2393,7 @@ TEACHER_MOUNT.room = (st, sl) => {
     const prog = s.roomProg || {};
     const pairs = Object.values(s.pairs);
     const cracked = pairs.filter((p) => prog[p.id] && prog[p.id].cracked).length;
-    metaPill(st, `<span class="pillc">🔐 ${sl.steps.length} question${sl.steps.length === 1 ? '' : 's'}</span>${sl.letter ? `<span class="pillc">Hidden ${/\d/.test(sl.letter) ? 'number' : 'letter'}: <b>${esc(sl.letter)}</b></span>` : ''}<span class="pillc">🔓 ${cracked} of ${pairs.length} cracked</span>`);
+    metaPill(st, `<span class="pillc">🔐 ${sl.steps.length} question${sl.steps.length === 1 ? '' : 's'}</span>${sl.letter ? `<span class="pillc">Hidden ${/\d/.test(sl.letter) ? 'number' : 'letter'}: <b>${T.peekAns ? esc(sl.letter) : '?'}</b></span>` : ''}<span class="pillc">🔓 ${cracked} of ${pairs.length} cracked</span>`);
     const state = !R ? 'ready' : R.done ? 'done' : 'live';
     region($('.tr-ctl', st), JSON.stringify([state, s.arcade, s.board, s.review, sl.timer]), `
       ${state === 'ready' ? `<button class="primary huge" data-a="start">▶ Start the room · ${fmtMS(sl.timer * 1000)}</button><span class="pillc">⏱ The clock starts on every screen</span>` : ''}
@@ -2422,7 +2422,12 @@ TEACHER_MOUNT.room = (st, sl) => {
       return;
     }
     if (state === 'ready') {
-      region(body, 'q' + sl.id, `<div class="panel-w tr-crib"><h3>Questions in this room <small class="muted">(only you can see the answers)</small></h3><ol>${sl.steps.map((x, k) => `<li><b>${TYPE_ICON[x.type] || ''} ${esc(x.title)}</b>${s.answers && s.answers[k] ? `<div class="crib-a">✅ ${s.answers[k].map(esc).join(' · ')}</div>` : '<div class="crib-a muted">No marking: thinking question</div>'}</li>`).join('')}</ol>${sl.need ? `<p class="muted">Pairs need ${sl.need} marked questions right to crack it.</p>` : ''}</div>`);
+      region(body, 'q' + sl.id + T.peekAns, `<div class="panel-w tr-crib"><div class="crib-top"><h3>Questions in this room</h3><button class="tbtn peekans ${T.peekAns ? 'on' : ''}" id="peekans">${T.peekAns ? '👁 Answers showing' : '🙈 Hold to peek at answers'}</button></div><ol>${sl.steps.map((x, k) => `<li><b>${TYPE_ICON[x.type] || ''} ${esc(x.title)}</b>${s.answers && s.answers[k] ? `<div class="crib-a ${T.peekAns ? '' : 'hid'}">${T.peekAns ? '✅ ' + s.answers[k].map(esc).join(' · ') : '🔒 Answer hidden'}</div>` : '<div class="crib-a muted">No marking: thinking question</div>'}</li>`).join('')}</ol>${sl.need ? `<p class="muted">Pairs need ${sl.need} marked questions right to crack it.</p>` : ''}</div>`);
+      const pk = $('#peekans', body);
+      if (pk) {
+        const show = (on) => { if (!!T.peekAns === on) return; T.peekAns = on; renderTeacher(); };
+        pk.onpointerdown = (e) => { e.preventDefault(); show(true); const up = () => { show(false); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); };
+      }
       return;
     }
     const order = pairs.slice().sort((a, b) => {
