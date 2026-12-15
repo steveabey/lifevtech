@@ -281,7 +281,7 @@
      "id": "sort",
      "type": "sort",
      "title": "SnowPal’s messages, in the order they were sent. Normal, or red flag?",
-     "hint": "When did it START going wrong? Get at least 6 of 7 right.",
+     "hint": "Read each one carefully. Get at least 6 of 7 right.",
      "groups": [
       "🟢 Normal",
       "🚩 Red flag"
@@ -297,7 +297,7 @@
      ],
      "answers": [
       0,
-      1,
+      0,
       1,
       1,
       1,
@@ -305,21 +305,21 @@
       1
      ],
      "need": 6,
-     "explain": "The warning signs started early: gifts to build trust, then trying to turn Jingle away from his real friends."
+     "explain": "A compliment or a gift isn’t a red flag on its own. The warning signs are trying to come between Jingle and his friends, asking for personal details or logins, and asking for secrets."
     },
     {
      "id": "q1",
      "type": "quiz",
-     "title": "Which message is the BIGGEST warning sign?",
-     "hint": "Two answers look right. Which one makes all the others possible?",
+     "title": "SnowPal says: “Don’t tell your mum, she’ll just stop you playing.” Why is this a warning sign?",
+     "hint": "Think about why someone would want Jingle to keep a secret.",
      "options": [
-      "Asking for the login",
-      "Giving free gems",
-      "Asking for the address",
-      "“Don’t tell your mum”"
+      "Because mums don’t understand online games",
+      "Because SnowPal might get told off by Jingle’s mum",
+      "A safe friend never asks you to keep secrets from the grown-ups who look after you",
+      "It isn’t a warning sign, SnowPal is just being friendly"
      ],
-     "answer": 3,
-     "explain": "Secrecy is what lets everything else happen. A safe friend never asks you to keep secrets from the adults who look after you."
+     "answer": 2,
+     "explain": "Secrecy is what lets everything else happen. If someone online asks you to keep a secret from your grown-ups, tell one straight away."
     },
     {
      "id": "q2",
@@ -337,15 +337,15 @@
     {
      "id": "first",
      "type": "quiz",
-     "title": "When did SnowPal FIRST show a warning sign?",
+     "title": "Which of SnowPal’s messages is trying to turn Jingle against his real friends?",
      "options": [
       "Message 1: “gg! you’re really good”",
-      "Message 7: asking for the address",
-      "Message 2: offering free gems",
-      "Message 6: asking for the login"
+      "Message 6: “send me your login and I’ll add a Christmas surprise”",
+      "Message 3: “you’re a better friend than the elves at your workshop”",
+      "Message 2: “want some free gems?”"
      ],
      "answer": 2,
-     "explain": "Gifts from someone you’ve only met online are often used to build trust. The warning signs started early."
+     "explain": "Making you feel that only they understand you, and your real friends don’t, is a common trick. It makes you less likely to tell anyone."
     }
    ]
   },

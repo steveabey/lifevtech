@@ -19,7 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
-const APP_VERSION = 'Version 8.1 · 15 Dec 2026';
+const APP_VERSION = 'Version 8.4 · 15 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -1769,7 +1769,7 @@ Object.assign(PUPIL_MOUNT, {
       });
       const msg = $('.quiz-msg', main);
       const html = !rev
-        ? `<p class="empty-note center">${mine == null ? 'Choose your answer.' : v.room ? '✓ Saved. You can change it until you unlock the room.' : 'Answer locked in. You can change it until your teacher shows the answer.'}</p>`
+        ? `<p class="empty-note center">${mine == null ? 'Choose your answer.' : v.room ? '👍 Now press ✓ Check my answer.' : 'Answer locked in. You can change it until your teacher shows the answer.'}</p>`
         : `<div class="qres ${mine === ans ? 'good' : 'bad'}"><b>${mine === ans ? '🎉 Correct!' : mine == null ? 'The answer is ' + String.fromCharCode(65 + ans) : '❌ Not this time'}</b>${v.cur.explain ? `<p>${esc(v.cur.explain)}</p>` : ''}</div>`;
       region(msg, html, html);
     };
@@ -2215,7 +2215,9 @@ function renderRoomChrome(v) {
   document.body.classList.toggle('steplocked', !!locked);
   const pm = $('#pmain');
   let lb = $('.step-ok', pm);
-  if (locked && !lb) { pm.insertAdjacentHTML('afterbegin', '<div class="step-ok">✅ Correct! This one is locked in.</div>'); }
+  const okText = cur.scored ? '✅ Correct! This one is locked in.' : '✓ Answer sent. This one is locked in.';
+  if (locked && !lb) pm.insertAdjacentHTML('afterbegin', `<div class="step-ok">${okText}</div>`);
+  else if (locked && lb) lb.textContent = okText;
   else if (!locked && lb) lb.remove();
   // navigation
   const isLock = v.cur.type === 'lock';
@@ -2225,7 +2227,7 @@ function renderRoomChrome(v) {
     <div class="pn">
       ${r.steps.length > 1 ? `<button class="ghost" id="rback" ${r.pos === 0 ? 'disabled' : ''}>◀ Back</button>` : ''}
       <div class="pn-msg">${isLock && !r.msg ? '<span class="muted">Tap the tiles or type the code, then press Try the code.</span>' : roomMsgHTML(r, cur)}</div>
-      ${isLock || !label ? '' : `<button class="primary ${last && !cur.done ? 'unlock' : ''} ${cur.scored && !cur.done ? 'check' : ''}" id="rnext">${label}</button>`}
+      ${isLock || !label ? '' : `<button class="primary ${last && !cur.done ? 'unlock' : ''} ${cur.scored && !cur.done ? 'check' : ''}" id="rnext" ${!cur.done && !cur.answered ? 'disabled title="Answer the question first"' : ''}>${label}</button>`}
     </div>` : '');
   const rb = $('#rback', nav); if (rb) rb.onclick = () => P.link.send({ t: 'act', a: 'rgo', i: r.pos - 1 });
   const rn = $('#rnext', nav); if (rn) rn.onclick = () => P.link.send({ t: 'act', a: cur.done ? 'rgo' : 'next', i: r.pos + 1 });
@@ -2241,7 +2243,7 @@ function arcadeGuard(v) { if (ARC.open && !v.room && !(v.cur.type === 'arcade' &
 function roomMsgHTML(r, cur) {
   const m = r.msg;
   const left = r.steps.filter((x) => !x.done).length;
-  const plain = cur && cur.done ? '<span class="ok">✓ Already correct</span>' : `<span class="muted">Question ${r.pos + 1} of ${r.steps.length}${left > 1 ? ` · ${left} to go` : ' · last one!'}</span>`;
+  const plain = cur && cur.done ? `<span class="ok">${cur.scored ? '✓ Already correct' : '✓ Answer sent'}</span>` : cur && !cur.answered ? `<span class="muted">Question ${r.pos + 1} of ${r.steps.length} · answer it${cur.type === 'scale' || cur.type === 'respond' || cur.type === 'cloud' ? ' and press Send' : ''} to carry on</span>` : `<span class="muted">Question ${r.pos + 1} of ${r.steps.length}${left > 1 ? ` · ${left} to go` : ' · last one!'}</span>`;
   if (!m) return plain;
   if (m.kind === 'correct') return `<span class="flashok">✅ Question ${r.pos} was correct! Now question ${r.pos + 1}.</span>${plain}`;
   if (m.kind === 'todo1') return '<span class="warn">Answer this question first.</span>';
@@ -2393,7 +2395,7 @@ TEACHER_MOUNT.room = (st, sl) => {
     const prog = s.roomProg || {};
     const pairs = Object.values(s.pairs);
     const cracked = pairs.filter((p) => prog[p.id] && prog[p.id].cracked).length;
-    metaPill(st, `<span class="pillc">🔐 ${sl.steps.length} question${sl.steps.length === 1 ? '' : 's'}</span>${sl.letter ? `<span class="pillc">Hidden ${/\d/.test(sl.letter) ? 'number' : 'letter'}: <b>${esc(sl.letter)}</b></span>` : ''}<span class="pillc">🔓 ${cracked} of ${pairs.length} cracked</span>`);
+    metaPill(st, `<span class="pillc">🔐 ${sl.steps.length} question${sl.steps.length === 1 ? '' : 's'}</span>${sl.letter ? `<span class="pillc">Hidden ${/\d/.test(sl.letter) ? 'number' : 'letter'}: <b>${T.peekAns ? esc(sl.letter) : '?'}</b></span>` : ''}<span class="pillc">🔓 ${cracked} of ${pairs.length} cracked</span>`);
     const state = !R ? 'ready' : R.done ? 'done' : 'live';
     region($('.tr-ctl', st), JSON.stringify([state, s.arcade, s.board, s.review, sl.timer]), `
       ${state === 'ready' ? `<button class="primary huge" data-a="start">▶ Start the room · ${fmtMS(sl.timer * 1000)}</button><span class="pillc">⏱ The clock starts on every screen</span>` : ''}
@@ -2422,7 +2424,12 @@ TEACHER_MOUNT.room = (st, sl) => {
       return;
     }
     if (state === 'ready') {
-      region(body, 'q' + sl.id, `<div class="panel-w tr-crib"><h3>Questions in this room <small class="muted">(only you can see the answers)</small></h3><ol>${sl.steps.map((x, k) => `<li><b>${TYPE_ICON[x.type] || ''} ${esc(x.title)}</b>${s.answers && s.answers[k] ? `<div class="crib-a">✅ ${s.answers[k].map(esc).join(' · ')}</div>` : '<div class="crib-a muted">No marking: thinking question</div>'}</li>`).join('')}</ol>${sl.need ? `<p class="muted">Pairs need ${sl.need} marked questions right to crack it.</p>` : ''}</div>`);
+      region(body, 'q' + sl.id + T.peekAns, `<div class="panel-w tr-crib"><div class="crib-top"><h3>Questions in this room</h3><button class="tbtn peekans ${T.peekAns ? 'on' : ''}" id="peekans">${T.peekAns ? '👁 Answers showing' : '🙈 Hold to peek at answers'}</button></div><ol>${sl.steps.map((x, k) => `<li><b>${TYPE_ICON[x.type] || ''} ${esc(x.title)}</b>${s.answers && s.answers[k] ? `<div class="crib-a ${T.peekAns ? '' : 'hid'}">${T.peekAns ? '✅ ' + s.answers[k].map(esc).join(' · ') : '🔒 Answer hidden'}</div>` : '<div class="crib-a muted">No marking: thinking question</div>'}</li>`).join('')}</ol>${sl.need ? `<p class="muted">Pairs need ${sl.need} marked questions right to crack it.</p>` : ''}</div>`);
+      const pk = $('#peekans', body);
+      if (pk) {
+        const show = (on) => { if (!!T.peekAns === on) return; T.peekAns = on; renderTeacher(); };
+        pk.onpointerdown = (e) => { e.preventDefault(); show(true); const up = () => { show(false); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); };
+      }
       return;
     }
     const order = pairs.slice().sort((a, b) => {
