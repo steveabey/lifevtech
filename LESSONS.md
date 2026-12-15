@@ -68,7 +68,7 @@ Slide images: export each slide as a picture (around 1400 px wide). WebP or JPG 
 
 ## Escape rooms (Version 7)
 
-A `room` slide is a timed escape room. Pairs work through its questions at their own pace, then press **Unlock the room**. The room is only cracked when every question is answered and the marked questions are right. Each wrong unlock costs 10 points; each Snowflake Hint costs 15 (3 hints per pair for the whole lesson). Cracking a room scores 100 + 1 point for every 5 seconds left. Pairs who crack it early get the Elf Arcade until time runs out.
+A `room` slide is a timed escape room. Pairs work through its questions at their own pace. Each marked question has a **Check my answer** button and must be right before they can move on; each wrong check costs 10 points. Correct questions lock. Getting the last question right cracks the room; each Snowflake Hint costs 15 (3 hints per pair for the whole lesson). Cracking a room scores 100 + 1 point for every 5 seconds left. Pairs who crack it early get the Elf Arcade until time runs out.
 
 ```json
 { "id": "r1", "type": "room", "title": "Room 1: The Tablet Photo", "letter": "N", "group": "ElfNet",
@@ -82,3 +82,7 @@ A `room` slide is a timed escape room. Pairs work through its questions at their
 - Marking: `quiz` uses `answer`; `sort` uses `answers` (a group number per item) and optional `need`; `rank` uses `answer` (item numbers in the right order) and `check` (`all`, `ends`, `first` or `last`); `tap` uses `targets` (circles `{x, y, r, label}` or rectangles `{x, y, w, h, label}`, all as fractions of the picture) and `need`.
 - `lock` is a padlock: `tiles` (the scrambled letters), `answer`, `riddle` and `lockHint`.
 - Add `explain` to any question to show a short reason when you go through the answers.
+
+## Free play
+
+A slide with `"type": "arcade"` opens the Elf Arcade games for every pair (for example at the end of a lesson). The teacher can close the arcade from that slide.

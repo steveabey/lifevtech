@@ -89,7 +89,7 @@
    "title": "Room 1: The Tablet Photo",
    "letter": "N",
    "group": "ElfNet",
-   "timer": 360,
+   "timer": 300,
    "ref": "slides/11.webp",
    "steps": [
     {
@@ -141,36 +141,43 @@
      ]
     },
     {
-     "id": "rank",
-     "type": "rank",
-     "title": "Rank these from MOST risky to LEAST risky to post.",
-     "hint": "Talk about it: which two are much more dangerous together?",
-     "items": [
-      "Your first name",
-      "“We’re away till Tuesday”",
-      "Your favourite Christmas song",
-      "A photo in your school uniform",
-      "Your street name"
-     ]
+     "id": "combo",
+     "type": "quiz",
+     "title": "Which TWO details together tell a stranger that Tinsel’s house will be empty?",
+     "options": [
+      "The dog’s name tag and the Christmas tree",
+      "Her full name and her new tablet",
+      "The school jumper and the mince pies",
+      "The calendar note “Away 27th–30th” and the house number"
+     ],
+     "answer": 3,
+     "explain": "On its own each detail is risky. Together, “away” plus “where” tells a stranger exactly which house will be empty, and when."
     },
     {
      "id": "quiz",
      "type": "quiz",
      "title": "Tinsel deletes the photo after 10 minutes. Which is true?",
      "options": [
-      "It’s safe now, because it’s deleted",
       "It’s safe, because her account is private",
+      "She can’t be sure who saw, saved or screenshotted it",
       "It’s only a problem if lots of people liked it",
-      "She can’t be sure who saw, saved or screenshotted it"
+      "It’s safe now, because it’s deleted"
      ],
-     "answer": 3,
+     "answer": 1,
      "explain": "Deleting doesn’t delete screenshots. A private account still has followers, and any follower can save a copy."
     },
     {
-     "id": "resp",
-     "type": "respond",
-     "title": "Rewrite Tinsel’s post so she can still share her excitement safely.",
-     "hint": "What would you keep? What would you take out?"
+     "id": "fix",
+     "type": "quiz",
+     "title": "Which version of Tinsel’s post is the safest?",
+     "options": [
+      "A close-up of the tablet with “Best Christmas ever!”",
+      "The same photo, with only her surname covered up",
+      "A photo of the tablet in the window, saying “At home all week!”",
+      "The same photo, posted to friends only"
+     ],
+     "answer": 0,
+     "explain": "A close-up shows off the tablet without showing where she lives, her school or when the house is empty."
     }
    ]
   },
@@ -192,63 +199,47 @@
    "title": "Room 2: The Workshop Group Chat",
    "letter": "K",
    "group": "ElfNet",
-   "timer": 360,
+   "timer": 300,
    "ref": "slides/13.webp",
    "steps": [
     {
-     "id": "sort",
-     "type": "sort",
-     "title": "Sort the messages from the workshop chat.",
-     "hint": "Some messages pretend to be jokes. Get at least 5 of 6 right.",
-     "groups": [
-      "Kind",
-      "Unkind",
-      "Sounds like a joke but hurts"
+     "id": "joke",
+     "type": "quiz",
+     "title": "Which message sounds like a joke, but would still hurt Blitzen?",
+     "options": [
+      "“Is he okay though?”",
+      "“Someone should tell Mrs Claus about this poll”",
+      "“Blitzen, want help practising landings tomorrow?”",
+      "“lol classic Blitzen 😂😂”"
      ],
-     "items": [
-      "lol classic Blitzen 😂😂",
-      "Is he okay though?",
-      "Just a joke, chill",
-      "He’s useless, ban him from the sleigh",
-      "Blitzen, want help practising landings tomorrow?",
-      "👀👀👀"
-     ],
-     "answers": [
-      2,
-      0,
-      2,
-      1,
-      0,
-      2
-     ],
-     "need": 5,
-     "explain": "Laughing emojis, “just a joke” and staring eyes all join in, even though they look harmless."
+     "answer": 3,
+     "explain": "Laughing emojis join in, even if the person thinks it’s only a joke."
     },
     {
-     "id": "scale",
-     "type": "scale",
-     "title": "Seeing the poll, saying nothing and scrolling past is…",
-     "min": 1,
-     "max": 5,
-     "left": "Totally fine",
-     "right": "Part of the problem"
+     "id": "silent",
+     "type": "quiz",
+     "title": "214 elves saw the poll and said nothing. Why does that matter?",
+     "options": [
+      "It matters only if the poll gets more votes",
+      "It only matters if they are his close friends",
+      "Silence can make Blitzen feel that everyone agrees with the poll",
+      "It doesn’t matter, because they didn’t vote"
+     ],
+     "answer": 2,
+     "explain": "When nobody speaks up, the person being targeted feels completely alone."
     },
     {
-     "id": "why",
-     "type": "respond",
-     "title": "Explain your number. Start with “because…”"
-    },
-    {
-     "id": "rank",
-     "type": "rank",
-     "title": "Rank these elves from MOST helpful to LEAST helpful.",
-     "hint": "There’s no single right answer. Be ready to explain your top choice.",
-     "items": [
-      "Comet left the chat",
-      "Vixen posted “This isn’t funny”",
-      "Cupid messaged Blitzen privately: “You okay?”",
-      "Dasher screenshotted it and showed Mrs Claus"
-     ]
+     "id": "upstander",
+     "type": "quiz",
+     "title": "Which elf is being an UPSTANDER?",
+     "options": [
+      "Prancer, who voted “no” so nobody would know",
+      "Dancer, who screenshotted it to laugh about later",
+      "Comet, who left the chat without saying anything",
+      "Cupid, who messaged Blitzen “You okay?” and told Mrs Claus"
+     ],
+     "answer": 3,
+     "explain": "An upstander supports the person and tells a trusted adult. Leaving quietly or voting secretly doesn’t help Blitzen."
     },
     {
      "id": "quiz",
@@ -256,11 +247,11 @@
      "title": "The poll-maker says: “It was just a joke. Nobody meant to hurt him.” What matters most?",
      "options": [
       "What the poll-maker meant",
-      "How it made Blitzen feel",
       "Whether the poll gets deleted",
+      "How it made Blitzen feel",
       "How many elves actually voted"
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "Whether something is unkind depends on its effect, not just on what was meant."
     }
    ]
@@ -283,7 +274,7 @@
    "title": "Room 3: The Generous Stranger",
    "letter": "T",
    "group": "ElfNet",
-   "timer": 360,
+   "timer": 300,
    "ref": "slides/15.webp",
    "steps": [
     {
@@ -323,11 +314,11 @@
      "hint": "Two answers look right. Which one makes all the others possible?",
      "options": [
       "Asking for the login",
+      "Giving free gems",
       "Asking for the address",
-      "“Don’t tell your mum”",
-      "Giving free gems"
+      "“Don’t tell your mum”"
      ],
-     "answer": 2,
+     "answer": 3,
      "explain": "Secrecy is what lets everything else happen. A safe friend never asks you to keep secrets from the adults who look after you."
     },
     {
@@ -335,18 +326,26 @@
      "type": "quiz",
      "title": "Jingle feels embarrassed and worries he’ll get in trouble. What should he do?",
      "options": [
-      "Block SnowPal and tell nobody",
-      "Ask his best friend what to do",
+      "Stop playing games forever",
       "Tell a trusted adult and report the account, even though it feels embarrassing",
-      "Stop playing games forever"
+      "Ask his best friend what to do",
+      "Block SnowPal and tell nobody"
      ],
-     "answer": 2,
+     "answer": 1,
      "explain": "Blocking helps, but a trusted adult can make sure SnowPal can’t do this to anyone else."
     },
     {
-     "id": "resp",
-     "type": "respond",
-     "title": "Should Jingle reply to SnowPal at all? If yes, write the message. If no, explain why not."
+     "id": "first",
+     "type": "quiz",
+     "title": "When did SnowPal FIRST show a warning sign?",
+     "options": [
+      "Message 1: “gg! you’re really good”",
+      "Message 7: asking for the address",
+      "Message 2: offering free gems",
+      "Message 6: asking for the login"
+     ],
+     "answer": 2,
+     "explain": "Gifts from someone you’ve only met online are often used to build trust. The warning signs started early."
     }
    ]
   },
@@ -368,15 +367,9 @@
    "title": "Room 4: The Twelve Hours of Screen Time",
    "letter": "H",
    "group": "ElfNet",
-   "timer": 360,
+   "timer": 300,
    "ref": "slides/17.webp",
    "steps": [
-    {
-     "id": "cloud",
-     "type": "cloud",
-     "title": "One word for how you feel after too long on a screen.",
-     "max": 2
-    },
     {
      "id": "scale",
      "type": "scale",
@@ -392,35 +385,39 @@
      "type": "quiz",
      "title": "Why did Holly feel worse the next day, not better, after all that fun?",
      "options": [
-      "The game was too difficult",
+      "She played the wrong kind of game",
       "Her sleep, movement and friendships all lost out",
       "Gaming is always bad for you",
-      "She played the wrong kind of game"
+      "The game was too difficult"
      ],
      "answer": 1,
      "explain": "The problem was balance, not the game itself."
     },
     {
-     "id": "rank",
-     "type": "rank",
-     "title": "Rank these Christmas Day choices from BEST to WORST.",
-     "hint": "The Glitch only checks the very best and the very worst. Two of these are screen time and still good choices!",
-     "items": [
-      "An online game with your cousins",
-      "A screen in your bedroom overnight",
-      "A walk after dinner",
-      "Scrolling while Grandma is talking to you",
-      "A film together as a family"
+     "id": "best",
+     "type": "quiz",
+     "title": "Which of these Christmas Day screen choices is the HEALTHIEST?",
+     "options": [
+      "Watching a film together as a family",
+      "Watching videos all through Christmas dinner",
+      "Scrolling on a phone while Grandma is talking",
+      "Gaming on a tablet in bed until midnight"
      ],
-     "answer": [
-      2,
-      4,
-      0,
-      3,
-      1
+     "answer": 0,
+     "explain": "Screens can be a good choice when they bring people together and don’t steal sleep."
+    },
+    {
+     "id": "fix",
+     "type": "quiz",
+     "title": "Holly’s console keeps her up at night. What is the BEST fix?",
+     "options": [
+      "Only play games she has already finished",
+      "Keep playing until she feels sleepy",
+      "Turn the volume down so nobody hears",
+      "Charge the console outside her bedroom overnight"
      ],
-     "check": "ends",
-     "explain": "Screens with people you love can be a great choice. Screens that steal sleep or ignore people are not."
+     "answer": 3,
+     "explain": "Taking the screen out of the bedroom protects sleep, which helps mood, friendships and concentration."
     }
    ]
   },
@@ -442,10 +439,9 @@
    "title": "Room 5: The Glitch’s Mirror",
    "letter": "I",
    "group": "ElfNet",
-   "timer": 360,
+   "timer": 300,
    "ref": false,
-   "need": 4,
-   "sub": "Quickfire! Get at least 4 out of 5.",
+   "sub": "Quickfire! Get each one right to move on.",
    "steps": [
     {
      "id": "q1",
@@ -465,35 +461,35 @@
      "title": "A video says: “Type your password in the comments to win a free console!” Who is most likely behind it?",
      "options": [
       "The console company",
-      "Someone trying to steal accounts",
+      "It’s fine if lots of people have commented",
       "A YouTuber being kind",
-      "It’s fine if lots of people have commented"
+      "Someone trying to steal accounts"
      ],
-     "answer": 1
+     "answer": 3
     },
     {
      "id": "q3",
      "type": "quiz",
      "title": "A message says: “Don’t add her, nobody likes her.” Everyone sends a 👍. What does the 👍 do?",
      "options": [
+      "It only matters if she sees it",
       "Nothing, it’s just an emoji",
       "It joins in with leaving someone out",
-      "It shows you are being polite",
-      "It only matters if she sees it"
+      "It shows you are being polite"
      ],
-     "answer": 1
+     "answer": 2
     },
     {
      "id": "q4",
      "type": "quiz",
      "title": "You’ve been gaming for two hours and your eyes feel tired. What is the most sensible thing to do?",
      "options": [
-      "Turn the brightness down and carry on",
       "Take a proper break away from the screen",
+      "Play faster so you finish sooner",
       "Switch to watching videos instead",
-      "Play faster so you finish sooner"
+      "Turn the brightness down and carry on"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "q5",
@@ -501,11 +497,11 @@
      "title": "An online friend you’ve known for a year asks to meet up at the shopping centre. They say they’re 10. What should you do?",
      "options": [
       "Go, because you’ve known them for a year",
-      "Go, but take a friend",
       "Tell a trusted adult and don’t arrange anything yourself",
+      "Go, but take a friend",
       "Ask them to send a photo to prove their age"
      ],
-     "answer": 2
+     "answer": 1
     }
    ]
   },
@@ -587,18 +583,26 @@
      "type": "quiz",
      "title": "Why do games have age ratings?",
      "options": [
-      "Because the games are too hard for younger children",
       "Because they can contain things that upset or harm younger children, like violence or chatting with strangers",
+      "They’re just a suggestion and don’t really matter",
       "So that shops can charge more",
-      "They’re just a suggestion and don’t really matter"
+      "Because the games are too hard for younger children"
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "Age ratings are about content and contact, not about how difficult the game is."
     },
     {
-     "id": "resp",
-     "type": "respond",
-     "title": "Write what Mia could say to say no without losing her friends."
+     "id": "reply",
+     "type": "quiz",
+     "title": "Mia’s friend says “Your mum won’t know.” What is the BEST reply?",
+     "options": [
+      "Play it, but don’t tell anyone",
+      "“I’m not allowed, but let’s play something else together!”",
+      "Pretend to feel ill and go home",
+      "“Fine, just this once.”"
+     ],
+     "answer": 1,
+     "explain": "Saying no kindly and offering something else keeps Mia safe and keeps her friends."
     }
    ]
   },
@@ -657,24 +661,17 @@
      ]
     },
     {
-     "id": "rank",
-     "type": "rank",
-     "title": "Rank the BEST to WORST ways to check if something online is real.",
-     "hint": "The Glitch checks which one is the worst.",
-     "items": [
-      "Count how many likes it has",
-      "Check a trusted news website",
+     "id": "worst",
+     "type": "quiz",
+     "title": "What is the WORST way to check if something online is real?",
+     "options": [
       "Ask a trusted adult",
+      "Check a trusted news website",
+      "Count how many likes it has",
       "Look carefully at who posted it"
      ],
-     "answer": [
-      2,
-      1,
-      3,
-      0
-     ],
-     "check": "last",
-     "explain": "Likes only tell you how many people saw something, not whether it’s true."
+     "answer": 2,
+     "explain": "Likes only show how many people saw something, not whether it’s true."
     },
     {
      "id": "quiz",
@@ -682,11 +679,11 @@
      "title": "Two million people have shared it. Does that make it true?",
      "options": [
       "Yes, that many people can’t all be wrong",
-      "No, lots of shares only means lots of people saw it",
       "Yes, if a famous person shared it",
-      "Only if it has a blue tick"
+      "Only if it has a blue tick",
+      "No, lots of shares only means lots of people saw it"
      ],
-     "answer": 1
+     "answer": 3
     }
    ]
   },
@@ -716,27 +713,30 @@
      ]
     },
     {
-     "id": "why",
-     "type": "respond",
-     "title": "Finish the sentence: “It depends on…” or explain your answer."
-    },
-    {
      "id": "quiz",
      "type": "quiz",
      "title": "What is the most important thing Ben’s dad forgot to do?",
      "options": [
-      "Turn the comments off",
-      "Make his account private",
+      "Add a funny caption",
       "Ask Ben if he was happy for it to be posted",
-      "Add a funny caption"
+      "Turn the comments off",
+      "Make his account private"
      ],
-     "answer": 2,
+     "answer": 1,
      "explain": "Asking first matters for everyone, including grown-ups posting about children."
     },
     {
-     "id": "resp",
-     "type": "respond",
-     "title": "Write what Ben could say to his dad, kindly but clearly."
+     "id": "ben",
+     "type": "quiz",
+     "title": "Ben is upset about the video. What should he do FIRST?",
+     "options": [
+      "Post an embarrassing video of his dad",
+      "Report his dad’s account",
+      "Tell his dad calmly how it made him feel and ask him to take it down",
+      "Ignore it and hope nobody sees"
+     ],
+     "answer": 2,
+     "explain": "Talking calmly is usually the quickest way to fix it, and grown-ups often don’t realise how it feels."
     }
    ]
   },
@@ -756,35 +756,29 @@
    "ref": "slides/29.webp",
    "steps": [
     {
-     "id": "rank",
-     "type": "rank",
-     "title": "Put Ava’s next steps in order.",
-     "hint": "The Glitch checks the first step.",
-     "items": [
-      "Help work out how to put it right",
-      "Tell her mum straight away",
-      "Agree a rule about saved cards for the future",
-      "Say sorry and explain what happened"
-     ],
-     "answer": [
-      1,
-      3,
-      0,
-      2
-     ],
-     "check": "first"
-    },
-    {
      "id": "quiz",
      "type": "quiz",
      "title": "What is the most honest first step for Ava?",
      "options": [
+      "Ask her online friends to give the coins back",
       "Spend the coins quickly before anyone notices",
       "Wait and see if her mum notices",
-      "Tell her mum now, even though it’s scary",
-      "Ask her online friends to give the coins back"
+      "Tell her mum now, even though it’s scary"
      ],
-     "answer": 2
+     "answer": 3
+    },
+    {
+     "id": "card",
+     "type": "quiz",
+     "title": "Why is a saved bank card on a family tablet risky?",
+     "options": [
+      "It makes games run slower",
+      "Cards stop working if they are saved",
+      "Anyone using the tablet can spend money without asking",
+      "Banks don’t allow it"
+     ],
+     "answer": 2,
+     "explain": "Saved cards let anyone on the device spend real money in one tap."
     },
     {
      "id": "scale",
@@ -794,11 +788,6 @@
      "max": 5,
      "left": "Not serious",
      "right": "Very serious"
-    },
-    {
-     "id": "why",
-     "type": "respond",
-     "title": "Explain your number."
     }
    ]
   },
@@ -897,6 +886,13 @@
    "type": "image",
    "src": "slides/33.webp",
    "title": "Thank You, Digital Elves"
+  },
+  {
+   "id": "play",
+   "type": "arcade",
+   "title": "Elf Arcade free play",
+   "sub": "Christmas is saved! Enjoy the Elf Arcade, Digital Elves.",
+   "ref": false
   }
  ]
 }
