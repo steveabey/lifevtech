@@ -19,7 +19,7 @@ const lstore = mk(() => localStorage);
 const rnd = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
 const app = document.getElementById('app');
 let MODE = 'live';
-const APP_VERSION = 'Version 7.1 · 13 Dec 2026';
+const APP_VERSION = 'Version 8 · 15 Dec 2026';
 
 const SOFT = ['#FFE3C2', '#D4F5D9', '#D3F1FA', '#E3DBFF', '#FFDDF3', '#FFF4BF', '#D6E6FF', '#FFD9D6'];
 const avBg = (av) => SOFT[[...(av || '?')].reduce((a, c) => a + c.codePointAt(0), 0) % SOFT.length];
@@ -40,8 +40,8 @@ const FLASHES = [
   { text: 'Time’s up!', e: '⏰', hidden: true },
 ];
 const flashEmoji = (t) => (FLASHES.find((f) => f.text === t) || { e: '📣' }).e;
-const TYPE_ICON = { room: '🔐', lock: '🔐', roomwait: '🔐', roomwin: '🔓', roomover: '⏰', review: '📖', cases: '📁', cloud: '☁️', scale: '🎚️', rank: '🔢', sort: '🗂️', draw: '🎨', tap: '👆', quiz: '❓', image: '🖼️', title: '🏁', respond: '💬', poll: '📊', cards: '🃏', deal: '🎴', split: '↔️', task: '⚖️' };
-const TYPE_LABEL = { room: 'Escape room', lock: 'Padlock', roomwait: 'Escape room', roomwin: 'Room cracked!', roomover: 'Time’s up', review: 'The answers', cases: 'Case files', cloud: 'Word cloud', scale: 'Scale', rank: 'Rank it', sort: 'Sort it', draw: 'Draw it', tap: 'Tap the picture', quiz: 'Quiz', image: 'Teaching slide', title: 'Welcome', respond: 'Everyone answers', poll: 'Vote', cards: 'The cards', deal: 'Pair activity', split: 'Sort your answers', task: 'Your task' };
+const TYPE_ICON = { arcade: '🕹️', room: '🔐', lock: '🔐', roomwait: '🔐', roomwin: '🔓', roomover: '⏰', review: '📖', cases: '📁', cloud: '☁️', scale: '🎚️', rank: '🔢', sort: '🗂️', draw: '🎨', tap: '👆', quiz: '❓', image: '🖼️', title: '🏁', respond: '💬', poll: '📊', cards: '🃏', deal: '🎴', split: '↔️', task: '⚖️' };
+const TYPE_LABEL = { arcade: 'Free play', room: 'Escape room', lock: 'Padlock', roomwait: 'Escape room', roomwin: 'Room cracked!', roomover: 'Time’s up', review: 'The answers', cases: 'Case files', cloud: 'Word cloud', scale: 'Scale', rank: 'Rank it', sort: 'Sort it', draw: 'Draw it', tap: 'Tap the picture', quiz: 'Quiz', image: 'Teaching slide', title: 'Welcome', respond: 'Everyone answers', poll: 'Vote', cards: 'The cards', deal: 'Pair activity', split: 'Sort your answers', task: 'Your task' };
 
 const kindOf = (c) => c.k || (String(c.id)[0] === 'T' ? 'tech' : 'life');
 const cardHTML = (c, cls = '') => {
@@ -450,6 +450,7 @@ function renderPupil() {
   }
   P.upd && P.upd(v);
   renderRoomChrome(v);
+  arcadeGuard(v);
   renderPupilOverlay(v);
 }
 
@@ -2199,7 +2200,7 @@ function renderRoomChrome(v) {
   region(bar, JSON.stringify([r, playing, v.cur.type]), `
     <div class="rb">
       <div class="rb-t">🔐 <b>${esc(r.title)}</b></div>
-      ${playing && r.steps.length > 1 ? `<div class="rb-steps">${r.steps.map((st, i) => `<button class="rb-s ${i === r.pos ? 'on' : ''} ${st.done ? 'done' : ''}" data-i="${i}" title="${esc(st.title)}">${st.done ? '✓' : i + 1}</button>`).join('')}</div>` : '<span class="spacer"></span>'}
+      ${playing && r.steps.length > 1 ? `<div class="rb-steps">${r.steps.map((st, i) => `<button class="rb-s ${i === r.pos ? 'on' : ''} ${st.done ? 'done' : ''}" data-i="${i}" ${i > r.reach ? 'disabled' : ''} title="${esc(st.title)}">${st.done ? '✓' : i > r.reach ? '🔒' : i + 1}</button>`).join('')}</div>` : '<span class="spacer"></span>'}
       ${lettersHTML(r)}
       ${playing ? `<button class="rb-hint" id="rhint" ${!cur.scored || cur.hint || !r.hintsLeft ? 'disabled' : ''} title="${cur.scored ? 'Costs 15 points' : 'Hints only work on questions The Glitch checks'}">❄️ Hint <span class="hn">${'❄'.repeat(r.hintsLeft)}${'·'.repeat(Math.max(0, 3 - r.hintsLeft))}</span></button>` : ''}
     </div>
@@ -2209,30 +2210,42 @@ function renderRoomChrome(v) {
   if (hb) hb.onclick = () => confirmPupil('Use a Snowflake Hint on this question? It costs 15 points.', 'Use a hint ❄️', () => P.link.send({ t: 'act', a: 'hint' }));
   // struck quiz option from a hint
   if (hint && hint.remove != null) { const o = $$('#pmain .opt')[hint.remove]; if (o) { o.classList.add('struck'); o.disabled = true; } }
+  // a question already checked and correct is locked
+  const locked = playing && cur.done;
+  document.body.classList.toggle('steplocked', !!locked);
+  const pm = $('#pmain');
+  let lb = $('.step-ok', pm);
+  if (locked && !lb) { pm.insertAdjacentHTML('afterbegin', '<div class="step-ok">✅ Correct! This one is locked in.</div>'); }
+  else if (!locked && lb) lb.remove();
   // navigation
   const isLock = v.cur.type === 'lock';
   const last = r.pos >= r.steps.length - 1;
-  const left = r.steps.filter((x) => !x.done).length;
-  region(nav, JSON.stringify([playing, r.pos, r.steps.length, left, r.msg, isLock]), playing ? `
+  const label = cur.done ? (last ? '' : 'Next ▶') : last ? (cur.scored ? '✓ Check & unlock 🔓' : '🔓 Unlock the room') : cur.scored ? '✓ Check my answer' : 'Next ▶';
+  region(nav, JSON.stringify([playing, r.pos, r.steps.length, r.msg, isLock, cur.done, cur.answered, label]), playing ? `
     <div class="pn">
       ${r.steps.length > 1 ? `<button class="ghost" id="rback" ${r.pos === 0 ? 'disabled' : ''}>◀ Back</button>` : ''}
-      <div class="pn-msg">${isLock && !r.msg ? '<span class="muted">Tap the tiles or type the code, then press Try the code.</span>' : roomMsgHTML(r)}</div>
-      ${isLock ? '' : last ? `<button class="primary unlock" id="runlock">🔓 Unlock the room</button>` : `<button class="primary" id="rnext">Next ▶</button>`}
+      <div class="pn-msg">${isLock && !r.msg ? '<span class="muted">Tap the tiles or type the code, then press Try the code.</span>' : roomMsgHTML(r, cur)}</div>
+      ${isLock || !label ? '' : `<button class="primary ${last && !cur.done ? 'unlock' : ''} ${cur.scored && !cur.done ? 'check' : ''}" id="rnext">${label}</button>`}
     </div>` : '');
   const rb = $('#rback', nav); if (rb) rb.onclick = () => P.link.send({ t: 'act', a: 'rgo', i: r.pos - 1 });
-  const rn = $('#rnext', nav); if (rn) rn.onclick = () => P.link.send({ t: 'act', a: 'rgo', i: r.pos + 1 });
-  const ru = $('#runlock', nav); if (ru) ru.onclick = () => P.link.send({ t: 'act', a: 'unlock' });
+  const rn = $('#rnext', nav); if (rn) rn.onclick = () => P.link.send({ t: 'act', a: cur.done ? 'rgo' : 'next', i: r.pos + 1 });
   if (r.msg && r.msg.id !== ROOM.msgSeen) {
     ROOM.msgSeen = r.msg.id;
-    if (r.msg.kind === 'fail' || r.msg.kind === 'wrongcode') { const pm = $('#pmain'); pm.classList.remove('shake'); void pm.offsetWidth; pm.classList.add('shake'); }
+    if (r.msg.kind === 'fail' || r.msg.kind === 'wrongcode' || r.msg.kind === 'wrongq' || r.msg.kind === 'wrongsort') { const pm = $('#pmain'); pm.classList.remove('shake'); void pm.offsetWidth; pm.classList.add('shake'); }
   }
   // arcade only while cracked and allowed
   if (ARC.open && !(v.cur.type === 'roomwin' && r.arcade && !v.frozen && !v.flash)) closeArcade();
 }
+function arcadeGuard(v) { if (ARC.open && !v.room && !(v.cur.type === 'arcade' && v.freePlay && !v.frozen && !v.flash)) closeArcade(); }
 
-function roomMsgHTML(r) {
+function roomMsgHTML(r, cur) {
   const m = r.msg;
-  if (!m) { const left = r.steps.filter((x) => !x.done).length; return left ? `<span class="muted">${left} question${left === 1 ? '' : 's'} still to answer</span>` : '<span class="ok">✓ All answered. Check, then unlock!</span>'; }
+  if (!m) { const left = r.steps.filter((x) => !x.done).length; return cur && cur.done ? '<span class="ok">✓ Already correct</span>' : `<span class="muted">Question ${r.pos + 1} of ${r.steps.length}${left > 1 ? ` · ${left} to go` : ' · last one!'}</span>`; }
+  if (m.kind === 'correct') return '<span class="ok">✅ Correct! On to the next one.</span>';
+  if (m.kind === 'todo1') return '<span class="warn">Answer this question first.</span>';
+  if (m.kind === 'needmore') return `<span class="warn">🔍 Keep looking: find ${m.n} more clue${m.n === 1 ? '' : 's'}.</span>`;
+  if (m.kind === 'wrongq') return '<span class="bad">❌ Not quite! Have another think. <small>(−10 points)</small></span>';
+  if (m.kind === 'wrongsort') return `<span class="bad">❌ ${m.ok} of ${m.of} cards are right, you need ${m.need}. Look again! <small>(−10 points)</small></span>`;
   if (m.kind === 'todo') return `<span class="warn">Answer every question first: ${m.n} left.</span>`;
   if (m.kind === 'fail') return `<span class="bad">🔒 The Glitch blocked you! Only ${m.ok} of ${m.of} checks passed. Find the mistake. <small>(−10 points)</small></span>`;
   if (m.kind === 'wrongcode') return `<span class="bad">❌ Wrong code! <small>(−10 points)</small></span>`;
@@ -2299,6 +2312,13 @@ Object.assign(PUPIL_MOUNT, {
     $('form', main).onsubmit = (e) => { e.preventDefault(); const g = inp.value.trim(); if (!g) return; P.link.send({ t: 'act', a: 'unlock', guess: g }); };
     return null;
   },
+  arcade(main, sl) {
+    main.innerHTML = `<div class="roomscr freeplay"><div class="rs-kicker">🕹️ ${esc(sl.title || 'Elf Arcade free play')}</div>${sl.sub ? `<p class="rs-note">${esc(sl.sub)}</p>` : ''}<div class="arc-pick"></div></div>`;
+    return (v) => {
+      region($('.arc-pick', main), String(v.freePlay), v.freePlay ? `<div class="arc-tiles">${ARC_GAMES.map((g) => `<button class="arc-tile" data-g="${g.id}" style="--c:${g.c}"><span class="ae">${g.e}</span><b>${g.name}</b><small>${g.sub}</small></button>`).join('')}</div>` : `<p class="rs-note">The arcade is closed for now.</p>`);
+      $$('.arc-tile', main).forEach((b) => (b.onclick = () => openArcade(b.dataset.g)));
+    };
+  },
   roomwait(main, sl) {
     main.innerHTML = `<div class="roomscr wait"><div class="rs-big">🔐</div><h1>${esc(sl.title)}</h1>${sl.sub ? `<p class="obj">${esc(sl.sub)}</p>` : ''}<p class="rs-note">Get ready! Your teacher will start the room. Then the clock starts ticking…</p><div class="rs-letters"></div></div>`;
     return (v) => region($('.rs-letters', main), JSON.stringify(v.room.letters), lettersHTML(v.room));
@@ -2349,6 +2369,19 @@ function lbHTML(b, big) {
   return `<div class="lb-card ${big ? 'big' : ''}"><div class="lb-k">🏆 Leaderboard</div><h2>Top Digital Elves</h2>${b.rows.length ? `<ol class="lb-rows">${b.rows.map((x, k) => `<li class="${x.mine ? 'mine' : ''}"><span class="lb-pos">${medal[k] || k + 1}</span>${avHTML(x.av)}<span class="lb-n">${esc(x.name)}</span><b>⭐ ${x.pts}</b></li>`).join('')}</ol>` : '<p class="muted">No points yet.</p>'}${you ? `<p class="lb-you">${you}</p>` : ''}</div>`;
 }
 const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+
+/* ============================== free play (teacher) ============================== */
+TEACHER_MOUNT.arcade = (st, sl) => {
+  st.innerHTML = `${stageHead(sl)}<div class="troom"><div class="tr-ctl"></div><div class="tr-body"></div></div>`;
+  return (s) => {
+    metaPill(st, `<span class="pillc">🕹️ Every pair can play the Elf Arcade</span>`);
+    region($('.tr-ctl', st), JSON.stringify([s.arcade, s.board]), `<button class="tbtn ${s.arcade !== false ? 'on' : ''}" data-a="arcade">🕹️ Arcade ${s.arcade !== false ? 'open' : 'closed'}</button>${s.boardView !== undefined ? `<button class="tbtn ${s.board === 'total' ? 'on' : ''}" data-a="total">🏆 Final leaderboard</button>` : ''}<span class="muted pillc">Use Freeze or Time to listen to stop everyone at once.</span>`);
+    $$('.tr-ctl [data-a]', st).forEach((b) => (b.onclick = () => { if (b.dataset.a === 'arcade') act('arcade', { on: s.arcade === false }); else act('board', { kind: s.board === 'total' ? null : 'total' }); }));
+    const body = $('.tr-body', st);
+    if (s.board && s.boardView) region(body, 'b' + JSON.stringify(s.boardView), lbHTML(s.boardView, true));
+    else region(body, 'g', `<div class="arc-tiles big">${ARC_GAMES.map((g) => `<div class="arc-tile" style="--c:${g.c}"><span class="ae">${g.e}</span><b>${g.name}</b><small>${g.sub}</small></div>`).join('')}</div>`);
+  };
+};
 
 /* ============================== escape rooms (teacher) ============================== */
 TEACHER_MOUNT.room = (st, sl) => {
@@ -2446,12 +2479,9 @@ function botRoom(core, s, sl, b, send) {
   const st = sl.steps[rec.pos];
   const good = () => Math.random() < b.skill + (rec.fails || 0) * 0.15;
   if (st.type === 'lock') { send({ a: 'unlock', guess: good() ? st.answer : [...st.answer].reverse().join('') }); return; }
-  if (rec.msg && rec.msg.kind === 'fail') {
-    const bad = sl.steps.findIndex((x) => core.scored(x) && x.type !== 'lock' && !core.stepPass(b.pid, x));
-    if (bad >= 0 && bad !== rec.pos) { send({ a: 'rgo', i: bad }); return; }
-  }
   const wrong = core.scored(st) && !core.stepPass(b.pid, st);
-  if (!core.stepDone(b.pid, st) || (wrong && st.type === 'tap') || (wrong && rec.msg && rec.msg.kind === 'fail' && good())) {
+  const missed = rec.msg && (rec.msg.kind === 'wrongq' || rec.msg.kind === 'wrongsort' || rec.msg.kind === 'needmore');
+  if (!core.stepDone(b.pid, st) || (wrong && st.type === 'tap') || (wrong && missed && good())) {
     if (st.type === 'quiz') send({ a: 'vote', slideId: st.id, opt: good() ? st.answer : Math.floor(Math.random() * st.options.length) });
     else if (st.type === 'poll') send({ a: 'vote', slideId: st.id, opt: Math.floor(Math.random() * st.options.length) });
     else if (st.type === 'sort') send({ a: 'vote', slideId: st.id, groups: st.items.map((_, k) => (st.answers && good() ? st.answers[k] : Math.floor(Math.random() * st.groups.length))) });
@@ -2463,9 +2493,7 @@ function botRoom(core, s, sl, b, send) {
     else if (st.type === 'draw') send({ a: 'draw', slideId: st.id, data: botDrawing() });
     return;
   }
-  if (rec.pos < sl.steps.length - 1) send({ a: 'rgo', i: rec.pos + 1 });
-  else if (sl.steps.every((x) => core.stepDone(b.pid, x))) send({ a: 'unlock' });
-  else send({ a: 'rgo', i: sl.steps.findIndex((x) => !core.stepDone(b.pid, x)) });
+  send({ a: 'next' });
 }
 
 /* ============================== Elf Arcade (filler games, pupil only) ============================== */

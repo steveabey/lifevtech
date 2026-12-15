@@ -43,7 +43,7 @@ export const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐯', '🐨', '🐙', 
 export const OBJECTIVE = 'I can explain how using technology can be a distraction from other things, in both a positive and negative way.';
 export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O
 export const MAX_PAIRS = 40;
-export const SLIDE_TYPES = ['title', 'image', 'cards', 'respond', 'split', 'poll', 'deal', 'task', 'cloud', 'scale', 'rank', 'sort', 'draw', 'tap', 'quiz', 'cases', 'room'];
+export const SLIDE_TYPES = ['title', 'image', 'cards', 'respond', 'split', 'poll', 'deal', 'task', 'cloud', 'scale', 'rank', 'sort', 'draw', 'tap', 'quiz', 'cases', 'room', 'arcade'];
 export const STEP_TYPES = ['quiz', 'sort', 'rank', 'tap', 'scale', 'respond', 'cloud', 'draw', 'poll', 'lock'];
 export const HINTS_PER_PAIR = 3;
 const VOTE_TYPES = ['poll', 'scale', 'rank', 'sort', 'tap', 'quiz'];
@@ -466,11 +466,11 @@ export class RoomCore {
     let sl = this.currentSlide();
     if (sl.type === 'room') {
       if (m.a === 'help' || m.a === 'light') { /* fine */ }
-      else if (m.a === 'rgo' || m.a === 'unlock' || m.a === 'hint') return this.roomAct(pid, sl, m);
+      else if (m.a === 'rgo' || m.a === 'unlock' || m.a === 'hint' || m.a === 'next') return this.roomAct(pid, sl, m);
       else {
         const st = this.roomOpen(sl) && sl.steps.find((x) => x.id === m.slideId);
         const rec = this.rec(pid, sl.id);
-        if (!st || rec.cracked) return;
+        if (!st || rec.cracked || (rec.passed && rec.passed[st.id])) return;
         sl = st;
       }
     }
@@ -698,8 +698,27 @@ export class RoomCore {
   roomAct(pid, sl, m) {
     const s = this.state;
     const rec = this.rec(pid, sl.id);
-    if (m.a === 'rgo') { rec.pos = clamp(m.i | 0, 0, sl.steps.length - 1); return; }
+    if (m.a === 'rgo') { rec.pos = clamp(m.i | 0, 0, this.reach(pid, sl)); rec.msg = null; return; }
     if (!this.roomOpen(sl) || rec.cracked) return;
+    if (m.a === 'next' || (m.a === 'unlock' && !sl.steps.some((x) => x.type === 'lock'))) {
+      const st = sl.steps[rec.pos];
+      if (!st || st.type === 'lock') return;
+      rec.passed ||= {};
+      if (!rec.passed[st.id]) {
+        if (!this.stepDone(pid, st)) { rec.msg = { kind: 'todo1', id: rid(4) }; return; }
+        if (this.scored(st) && !this.stepPass(pid, st)) {
+          if (st.type === 'tap') { const v = (s.polls[st.id] || {})[pid]; rec.msg = { kind: 'needmore', n: st.need - (v ? v.found.length : 0), id: rid(4) }; return; }
+          rec.fails = (rec.fails || 0) + 1;
+          const v = (s.polls[st.id] || {})[pid];
+          rec.msg = st.type === 'sort' ? { kind: 'wrongsort', ok: st.items.filter((_, k) => v && v[k] === st.answers[k]).length, of: st.items.length, need: st.need, id: rid(4) } : { kind: 'wrongq', id: rid(4) };
+          return;
+        }
+        rec.passed[st.id] = true;
+      }
+      if (rec.pos < sl.steps.length - 1) { rec.pos++; rec.msg = this.scored(st) ? { kind: 'correct', id: rid(4) } : null; }
+      else this.crack(rec, sl);
+      return;
+    }
     if (m.a === 'hint') {
       const st = sl.steps[rec.pos];
       if (!st || !this.scored(st) || rec.hints[st.id]) return;
@@ -716,17 +735,27 @@ export class RoomCore {
       const sc = sl.steps.filter((st) => this.scored(st));
       const ok = sc.filter((st) => this.stepPass(pid, st, m.guess)).length;
       const lockBad = sc.some((st) => st.type === 'lock' && !this.stepPass(pid, st, m.guess));
-      if (!lockBad && ok >= Math.min(sc.length, sl.need || sc.length)) {
-        const r = s.rooms[sl.id];
-        rec.cracked = true; rec.at = Date.now(); rec.time = rec.at - r.start;
-        rec.pts = Math.max(10, 100 + Math.floor(this.timeLeft(sl.id) / 5000) - 10 * (rec.fails || 0) - 15 * (rec.hintN || 0));
-        rec.msg = null;
-      } else {
+      if (!lockBad && ok >= Math.min(sc.length, sl.need || sc.length)) this.crack(rec, sl);
+      else {
         rec.fails = (rec.fails || 0) + 1;
         const lockOnly = sc.length === 1 && sc[0].type === 'lock';
         rec.msg = { kind: lockOnly ? 'wrongcode' : 'fail', ok, of: sc.length, id: rid(4) };
       }
     }
+  }
+
+  crack(rec, sl) {
+    const r = this.state.rooms[sl.id];
+    rec.cracked = true; rec.at = Date.now(); rec.time = rec.at - r.start;
+    rec.pts = Math.max(10, 100 + Math.floor(this.timeLeft(sl.id) / 5000) - 10 * (rec.fails || 0) - 15 * (rec.hintN || 0));
+    rec.msg = null;
+  }
+  // furthest question a pair may open: every earlier question must be checked first
+  reach(pid, sl) {
+    const rec = this.rec(pid, sl.id);
+    const P = rec.passed || {};
+    const k = sl.steps.findIndex((st) => !P[st.id]);
+    return k < 0 ? sl.steps.length - 1 : k;
   }
 
   makeHint(pid, st) {
@@ -821,7 +850,8 @@ export class RoomCore {
       started: !!r, done: !!(r && r.done), cracked: rec.cracked, time: rec.time || null, pts: rec.pts || 0,
       fails: rec.fails || 0, pos: rec.pos, msg: rec.msg || null, letters,
       hintsLeft: Math.max(0, HINTS_PER_PAIR - this.hintsUsed(pid)),
-      steps: sl.steps.map((st) => ({ id: st.id, type: st.type, title: st.title, done: this.stepDone(pid, st), scored: this.scored(st), hint: rec.hints[st.id] || null })),
+      steps: sl.steps.map((st) => ({ id: st.id, type: st.type, title: st.title, done: !!(rec.passed && rec.passed[st.id]), answered: this.stepDone(pid, st), scored: this.scored(st), hint: rec.hints[st.id] || null })),
+      reach: this.reach(pid, sl),
       arcade: s.arcade !== false && !(r && r.done),
     };
     if (s.review && s.review.room === sl.id) {
@@ -877,7 +907,7 @@ export class RoomCore {
         out.roomProg = {};
         for (const pid of Object.keys(s.pairs)) {
           const rec = ((s.rp || {})[pid] || {})[sl.id] || { pos: 0, fails: 0, hintN: 0 };
-          out.roomProg[pid] = { pos: rec.pos || 0, done: sl.steps.map((st) => this.stepDone(pid, st)), fails: rec.fails || 0, hints: rec.hintN || 0, cracked: !!rec.cracked, time: rec.time || null, pts: rec.pts || 0 };
+          out.roomProg[pid] = { pos: rec.pos || 0, done: sl.steps.map((st) => !!(rec.passed && rec.passed[st.id])), fails: rec.fails || 0, hints: rec.hintN || 0, cracked: !!rec.cracked, time: rec.time || null, pts: rec.pts || 0 };
         }
         out.answers = sl.steps.map((st) => this.answerText(st));
         out.passRates = sl.steps.map((st) => {
@@ -927,6 +957,7 @@ export class RoomCore {
       this.pupilRoom(pid, sl, v);
       v.preload = sl.steps.filter((y) => y.src || y.ref).map((y) => ({ id: y.id, type: y.type, src: y.src || y.ref }));
     }
+    if (sl.type === 'arcade') v.freePlay = s.arcade !== false;
     if (s.slides.some((x) => x.type === 'room')) { v.hasRooms = true; v.points = this.boards().tot[pid] || 0; v.board = this.boardFor(pid); }
     if (sl.type !== 'room' && s.share && s.spotlight && s.pairs[s.spotlight]) {
       v.spot = this.pairWork(s.spotlight, sl);
